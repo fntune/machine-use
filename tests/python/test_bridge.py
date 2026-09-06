@@ -23,6 +23,20 @@ async def submit_through_bridge(
                 "machine_use_image",
                 "machine_use_search",
             ]
+            hints = {
+                tool.name: (
+                    tool.annotations.readOnlyHint,
+                    tool.annotations.idempotentHint,
+                    tool.annotations.openWorldHint,
+                )
+                for tool in tools.tools
+            }
+            assert hints == {
+                "machine_use_call": (None, None, False),
+                "machine_use_describe": (True, True, False),
+                "machine_use_image": (True, True, False),
+                "machine_use_search": (True, True, False),
+            }
             invalid = await session.call_tool("machine_use_describe", arguments={"method": False})
             assert invalid.isError
             assert invalid.structuredContent["code"] == "invalid_input"

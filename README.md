@@ -58,6 +58,8 @@ Start the daemon before the bridge. The bridge reads the configured agent token 
 
 The default MCP interface has four tools: `machine_use_search`, `machine_use_describe`, `machine_use_call`, and `machine_use_image`. Search retrieves small capability summaries. Describe retrieves the schema for a method. Call submits that method to the same service used by the SDK and CLI. Image retrieves an existing image artifact for visual inspection. Set `expose_capabilities = true` to list individual capability tools as well.
 
+Every tool carries the MCP hints for its behavior. A capability tool is read-only when its effect is observe, and destructive when its effect is actuate, destructive, or unknown. Only a property write is idempotent. Its description names the effect and the connector's own capability key, which is device data. The hints describe intent for the client. The controller enforces authorization, and it denies an unknown effect until an operator classifies it.
+
 ## Use the SDK or CLI
 
 The Python SDK uses the same controller and retains operation identifiers:

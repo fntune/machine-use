@@ -37,6 +37,8 @@ Hooks run inside the trusted Rust host. They can call its libraries and OS APIs.
 
 The upstream connector supports exactly one of a child program or a remote MCP URL. It reuses the MCP connection and discovers the upstream tool schemas. Configure effect classifications explicitly. Unclassified upstream tools have unknown effects and cannot perform managed writes. Upstream descriptions and annotations are device data; they are not authorization.
 
+A connector's declared effect and capability kind reach the agent as MCP tool hints and in the tool description. Report the kind that matches the operation: a property write is idempotent, an action is not. Leave the effect unknown when the connector cannot establish it, so the controller denies dispatch until an operator classifies it.
+
 Configure absolute limits as JSON Schema constraints under `limits`. These constraints combine with the upstream schema; approvals cannot exceed them. Configure `verified_tools` only when the upstream tool's documented response establishes completion. Otherwise writes return acknowledgement and require independent verification. Declare `stop`, `emergency_stop`, `cancel`, or `disconnect` only when the corresponding tool has that meaning.
 
 Optional resource feeds map upstream JSON resources to observation topics. Supply the resource URI, topic, interval, and whether changes are critical. Use capture timestamps supplied by the source when available. A receive timestamp does not establish when a camera exposed a frame.

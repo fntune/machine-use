@@ -95,6 +95,24 @@ impl Effect {
     pub fn writes(&self) -> bool {
         !matches!(self, Self::Observe)
     }
+
+    /// The name this effect serializes to. Agents read the same word in a capability
+    /// definition and in the description of the tool that invokes it.
+    pub fn name(&self) -> &'static str {
+        match self {
+            Self::Observe => "observe",
+            Self::Configure => "configure",
+            Self::Actuate => "actuate",
+            Self::Destructive => "destructive",
+            Self::Unknown => "unknown",
+        }
+    }
+}
+
+impl std::fmt::Display for Effect {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter.write_str(self.name())
+    }
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize, JsonSchema, PartialEq, Eq)]

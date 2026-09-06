@@ -1,32 +1,43 @@
 # Local verification — 2026-09-06
 
-Two runs happened on this date.
+Three runs happened on this date.
 
-- 13:50 to 13:55 IST, the first run: macOS ARM64, Rust 1.92.0, Python 3.12.12, on the uncommitted worktree based on `5f51eed8b325d1023dc86d6eee2786286059e8e2`. It counted 34 Rust and 15 Python tests and produced the simulated runs below.
-- 19:00 to 20:11 IST, the second run: the same macOS host and a Linux container, on commit `0c285b3` plus the follow-up changes (the Linux verification files, a test timing fix in `crates/machine-use/tests/controller.rs`, and this report). [The source manifest](software-verification.json) records the files and hashes for the second run.
+- 13:50 to 13:55 IST, the first run: macOS ARM64 only, Rust 1.92.0, Python 3.12.12, on the uncommitted worktree based on `5f51eed8b325d1023dc86d6eee2786286059e8e2`. It counted 34 Rust and 15 Python tests and produced the simulated runs below.
+- 20:09 IST, the second run: the same macOS host and a Linux container, on commit `0c285b3` plus the Linux verification files and a test timing fix.
+- 22:41 IST, the third run: both hosts, on commit `17d9127` plus the MCP tool annotations. This is the run the tables below record. [The source manifest](software-verification.json) holds its files and hashes.
 
-## Software gates, second run
+## Software gates, third run
 
 | Host | System | Rust | Python |
 | --- | --- | --- | --- |
 | macOS | macOS 26.5.2, ARM64 | 1.92.0 | 3.12.12 |
 | Linux container | Debian 12 (`rust:1.92.0-bookworm`), aarch64, Docker Desktop on the same Mac, unprivileged user | 1.92.0 | 3.13.14 |
 
-| Check | macOS, 20:09 IST | Linux container, 20:09 IST |
+| Check | macOS, 22:41 IST | Linux container, 22:43 IST |
 | --- | --- | --- |
 | `cargo fmt --all --check` | Passed | Passed |
 | `cargo clippy --locked --workspace --all-targets -- -D warnings` | Passed | Passed |
-| `cargo test --locked --workspace` | 35 passed: 21 controller, 8 connector, 6 MCP interface tests | 35 passed: 21 controller, 8 connector, 6 MCP interface tests |
+| `cargo test --locked --workspace` | 36 passed: 21 controller, 8 connector, 7 MCP interface tests | 36 passed: 21 controller, 8 connector, 7 MCP interface tests |
 | `cargo build --locked --workspace` | Passed | Passed |
 | `uv run ruff check python tests examples` | Passed | Passed |
 | `uv run ruff format --check python tests examples` | 16 files formatted | 16 files formatted |
-| `uv run pytest tests examples/acceptance -vv` | 16 passed in 33.09 seconds | 16 passed in 40.64 seconds |
+| `uv run pytest tests examples/acceptance -vv` | 16 passed in 34.15 seconds | 16 passed in 46.54 seconds |
+
+The second run counted 35 Rust tests on both hosts. The third adds one MCP interface test for the tool annotations.
 
 The macOS gates ran as one chained command. The Linux gates ran `verification/linux/verify.sh` inside the image that `verification/linux/Dockerfile` builds; [docs/verification.md](../docs/verification.md) has the build and run commands.
 
 Full results: [Rust test output, macOS](rust-tests.txt), [Python test report, macOS](software-tests.xml), [Python test report, Linux](linux-software-tests.xml).
 
 The Python suite starts actual controllers, a private Jupyter Server, Python kernels, a Python MCP connector, the Rust stdio bridge, and Chromium. It verifies controller restart, retained data without code replay, the kernel limit, live view reconnection, client disconnection, scoped controls, execution context, and operation records. The existing TypeScript starter is unchanged and is outside these checks.
+
+## MCP tool annotations
+
+Every MCP tool now carries its behavior hints. `capability_tools_hint_their_effect_and_name_the_connector_key` in `crates/machine-use/tests/interfaces.rs` attaches the simulator and a fixture connector, lists the tools, and checks the four hints for six capabilities across all five effects. It also checks that each description carries the serialized effect name and the connector's own capability key.
+
+The plan named the MCP Inspector for this check. The Inspector is a browser program, so this session used the stdio bridge instead, which is the path an MCP client uses. `tests/python/test_bridge.py` starts `machine-use mcp` as a child program and asserts the hints of the four default tools through it. The assertion holds both true and false values, so an absent annotation cannot satisfy it.
+
+Two rules were checked by breaking them, to establish that the assertions discriminate. Replacing the idempotent rule with a constant failed the property-write case. Renaming the destructive effect to `destroy` failed the description check, which is what keeps the hand-written effect name equal to the serialized name.
 
 ## Linux container history
 

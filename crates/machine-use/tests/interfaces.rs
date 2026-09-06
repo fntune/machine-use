@@ -11,7 +11,7 @@ use async_trait::async_trait;
 use machine_use::{
     auth::{Access, Auth},
     client::Client,
-    connectors::capability,
+    connectors::{capability, simulator::Simulator},
     server::App,
 };
 use mu_core::{
@@ -19,9 +19,11 @@ use mu_core::{
     controller::Controller,
     error::Error,
     interface::{Connector, Context, Outcome, Report},
-    model::{Connection, Effect, Id, Operation, Principal, State},
+    model::{CapabilityKind, Connection, Effect, Id, Operation, Principal, State},
 };
-use rmcp::model::{CallToolRequestParams, CallToolResponse, CallToolResult, ContentBlock};
+use rmcp::model::{
+    CallToolRequestParams, CallToolResponse, CallToolResult, ContentBlock, Tool, ToolAnnotations,
+};
 use serde_json::{Value, json};
 use tokio_util::sync::CancellationToken;
 
@@ -82,6 +84,47 @@ impl Connector for Device {
         Ok(Outcome::completed(json!({"value":input["value"]})))
     }
 }
+struct Writable;
+#[async_trait]
+impl Connector for Writable {
+    fn kind(&self) -> &str {
+        "writable-fixture"
+    }
+    async fn discover(&self) -> mu_core::error::Result<Report> {
+        let mut setting = capability(
+            "setpoint",
+            "Set the fixture setpoint.",
+            Effect::Configure,
+            json!({"value":{"type":"number","minimum":0,"maximum":10}}),
+            &["value"],
+        );
+        setting.kind = CapabilityKind::PropertyWrite;
+        let erase = capability(
+            "erase",
+            "Erase the fixture store.",
+            Effect::Destructive,
+            json!({}),
+            &[],
+        );
+        Ok(Report {
+            identity: BTreeMap::new(),
+            compatibility: "writable-v1".into(),
+            capabilities: vec![setting, erase],
+        })
+    }
+    async fn validate(&self, _key: &str, _input: &Value) -> mu_core::error::Result<()> {
+        Ok(())
+    }
+    async fn execute(
+        &self,
+        _key: &str,
+        input: Value,
+        _context: Context,
+    ) -> mu_core::error::Result<Outcome> {
+        Ok(Outcome::completed(json!({"value":input["value"]})))
+    }
+}
+
 struct Fixture {
     controller: Controller,
     device: Arc<Device>,
@@ -162,6 +205,24 @@ async fn tool(client: &Client, name: &str, arguments: Value) -> anyhow::Result<C
         CallToolResponse::Complete(result) => Ok(result),
         _ => anyhow::bail!("unexpected continuation"),
     }
+}
+fn named<'a>(tools: &'a [Tool], name: &str) -> anyhow::Result<&'a Tool> {
+    tools
+        .iter()
+        .find(|tool| tool.name.as_ref() == name)
+        .ok_or_else(|| anyhow::anyhow!("no tool named {name}"))
+}
+/// The four hints in declaration order: read-only, destructive, idempotent, open world.
+/// A hint the server leaves unset reads as `None`, and rmcp then applies its own default.
+fn hints(tool: &Tool) -> (Option<bool>, Option<bool>, Option<bool>, Option<bool>) {
+    let annotations = tool.annotations.as_ref();
+    let hint = |select: fn(&ToolAnnotations) -> Option<bool>| annotations.and_then(select);
+    (
+        hint(|a| a.read_only_hint),
+        hint(|a| a.destructive_hint),
+        hint(|a| a.idempotent_hint),
+        hint(|a| a.open_world_hint),
+    )
 }
 async fn changed(receiver: &mut tokio::sync::watch::Receiver<u64>) -> anyhow::Result<()> {
     tokio::time::timeout(Duration::from_secs(2), receiver.changed()).await??;
@@ -250,6 +311,17 @@ async fn default_tools_have_stable_schemas_order_and_no_dynamic_notifications() 
             "machine_use_search"
         ]
     );
+    // machine_use_call submits writes, so it keeps the client's defaults for the read-only
+    // and destructive hints. The other three only read controller state.
+    assert_eq!(hints(&before[0]), (None, None, None, Some(false)));
+    for reader in &before[1..] {
+        assert_eq!(
+            hints(reader),
+            (Some(true), None, Some(true), Some(false)),
+            "{} is a read-only tool",
+            reader.name
+        );
+    }
     assert_eq!(
         before[0].input_schema.get("required"),
         Some(&json!(["method", "params"]))
@@ -347,6 +419,114 @@ async fn dynamic_catalog_changes_only_for_definitions_or_availability() -> anyho
     fixture.device.available.store(true, Ordering::SeqCst);
     fixture.controller.refresh(fixture.connection.id).await?;
     changed(&mut changes).await?;
+    Ok(())
+}
+
+#[tokio::test]
+async fn capability_tools_hint_their_effect_and_name_the_connector_key() -> anyhow::Result<()> {
+    let fixture = Fixture::new(true).await?;
+    let laboratory = fixture
+        .controller
+        .machine("simulated laboratory".into(), None)
+        .await?;
+    let simulator = fixture
+        .controller
+        .attach(laboratory.id, Id::new_v4(), Arc::new(Simulator::new()))
+        .await?;
+    let settings = fixture
+        .controller
+        .machine("writable fixture".into(), None)
+        .await?;
+    let writable = fixture
+        .controller
+        .attach(settings.id, Id::new_v4(), Arc::new(Writable))
+        .await?;
+    let client = fixture.client().await?;
+    let tools = client.service.list_all_tools().await?;
+    let tool_for = |connection: &Connection, key: &str| -> anyhow::Result<String> {
+        let reference = connection
+            .capabilities
+            .get(key)
+            .ok_or_else(|| anyhow::anyhow!("the connector reported no capability {key}"))?;
+        Ok(format!(
+            "cap_{}_{}",
+            reference.id.simple(),
+            reference.version
+        ))
+    };
+    // Read-only, destructive, idempotent, open world. Only a property write is idempotent,
+    // and an unknown effect is destructive until an operator classifies it.
+    for (key, expected) in [
+        ("state", (Some(true), Some(false), Some(false), Some(false))),
+        ("rate", (Some(false), Some(false), Some(false), Some(false))),
+        ("move", (Some(false), Some(true), Some(false), Some(false))),
+        (
+            "unclassified",
+            (Some(false), Some(true), Some(false), Some(false)),
+        ),
+    ] {
+        let tool = named(&tools, &tool_for(&simulator, key)?)?;
+        assert_eq!(hints(tool), expected, "hints for the {key} capability");
+    }
+    let setpoint = named(&tools, &tool_for(&writable, "setpoint")?)?;
+    assert_eq!(
+        hints(setpoint),
+        (Some(false), Some(false), Some(true), Some(false)),
+        "a property write is idempotent"
+    );
+    let erase = named(&tools, &tool_for(&writable, "erase")?)?;
+    assert_eq!(
+        hints(erase),
+        (Some(false), Some(true), Some(false), Some(false)),
+        "a destructive effect is destructive"
+    );
+    // The description carries the effect and the connector's own key, which is untrusted
+    // text. The definition reference stays the identifier agents pass back.
+    for (tool, effect, key) in [
+        (
+            named(&tools, &tool_for(&simulator, "move")?)?,
+            "actuate",
+            "move",
+        ),
+        (
+            named(&tools, &tool_for(&simulator, "state")?)?,
+            "observe",
+            "state",
+        ),
+        (
+            named(&tools, &tool_for(&simulator, "rate")?)?,
+            "configure",
+            "rate",
+        ),
+        (
+            named(&tools, &tool_for(&simulator, "unclassified")?)?,
+            "unknown",
+            "unclassified",
+        ),
+        (erase, "destructive", "erase"),
+    ] {
+        let description = tool
+            .description
+            .as_ref()
+            .ok_or_else(|| anyhow::anyhow!("the capability tool has no description"))?;
+        assert!(
+            description.contains(&format!("Effect: {effect}.")),
+            "description names the serialized effect: {description}"
+        );
+        assert!(
+            description.contains(&format!("Capability key (connector data): {key}.")),
+            "description names the connector key: {description}"
+        );
+    }
+    let motion = named(&tools, &tool_for(&simulator, "move")?)?;
+    let description = motion
+        .description
+        .as_ref()
+        .ok_or_else(|| anyhow::anyhow!("the capability tool has no description"))?;
+    assert!(
+        description.contains(&simulator.capabilities["move"].key()),
+        "description names the definition reference: {description}"
+    );
     Ok(())
 }
 

@@ -1,4 +1,6 @@
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.19s
+   Compiling mu-core v0.1.0 (/path/to/machine-use/crates/mu-core)
+   Compiling machine-use v0.1.0 (/path/to/machine-use/crates/machine-use)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.55s
      Running unittests src/lib.rs (target/debug/deps/machine_use-c80eb9ef05680d45)
 
 running 0 tests
@@ -15,23 +17,23 @@ test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 
 running 8 tests
 test unavailable_upstream_is_lazy_and_explicit_discovery_connects_later ... ok
-test pikvm_streams_media_progress_and_requires_complete_transfer ... ok
 test process_drains_output_with_bounded_retention ... ok
-test pikvm_acks_controls_and_records_frame_identity ... ok
+test pikvm_streams_media_progress_and_requires_complete_transfer ... ok
 test upstream_never_repeats_a_write_after_session_expiry ... ok
+test pikvm_acks_controls_and_records_frame_identity ... ok
 test upstream_reuses_connections_preserves_effects_and_extracts_images ... ok
 test ssh_distinguishes_process_exit_from_lost_connection_and_failed_transfer ... ok
 test pikvm_observes_atx_changes_and_coalesces_critical_events ... ok
 
-test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.34s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.33s
 
      Running tests/controller.rs (target/debug/deps/controller-528c1792064dfed4)
 
 running 21 tests
 test methods_have_complete_schemas_and_reject_unknown_parameters ... ok
+test publishing_and_rolling_back_a_routine_changes_its_current_version_without_rewriting_history ... ok
 test invalid_inputs_and_absolute_limits_never_dispatch ... ok
 test observations_report_real_gaps_and_retain_critical_transitions ... ok
-test publishing_and_rolling_back_a_routine_changes_its_current_version_without_rewriting_history ... ok
 test cancellation_settles_the_approval_record_and_never_dispatches ... ok
 test result_hook_failure_does_not_change_an_observed_outcome ... ok
 test approval_resumes_the_same_operation_once_and_rechecks_constraints ... ok
@@ -43,26 +45,27 @@ test classifications_require_the_same_report_and_current_absolute_limits_apply_t
 test native_extensions_and_definitions_keep_pinned_versions_and_sources ... ok
 test stop_has_priority_when_the_regular_queue_is_full ... ok
 test slow_authorization_cannot_dispatch_code_after_its_deadline ... ok
-test streamed_artifacts_preserve_bytes_and_detect_changed_evidence ... ok
 test completion_requires_new_observations_and_retains_the_condition_and_evidence ... ok
+test streamed_artifacts_preserve_bytes_and_detect_changed_evidence ... ok
 test worker_extension_panic_marks_the_session_lost_without_stopping_the_controller ... ok
 test two_connectors_share_identity_and_exclude_conflicting_writes ... ok
 test uncertain_actions_survive_restart_and_are_never_replayed ... ok
 test cancellation_and_expired_deadlines_after_hooks_do_not_reach_the_connector ... ok
 
-test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.18s
+test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.13s
 
      Running tests/interfaces.rs (target/debug/deps/interfaces-9ae5576d2ae76e33)
 
-running 6 tests
+running 7 tests
 test mcp_validates_every_default_tool_input ... ok
 test authenticated_mcp_preserves_domain_errors_before_dispatch ... ok
 test image_artifacts_are_returned_as_mcp_images ... ok
+test capability_tools_hint_their_effect_and_name_the_connector_key ... ok
 test mcp_client_disconnect_preserves_operation_and_history ... ok
 test default_tools_have_stable_schemas_order_and_no_dynamic_notifications ... ok
 test dynamic_catalog_changes_only_for_definitions_or_availability ... ok
 
-test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.62s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.56s
 
      Running unittests src/lib.rs (target/debug/deps/mu_core-fad2465ba73364ca)
 
