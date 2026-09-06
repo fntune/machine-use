@@ -1,23 +1,45 @@
 # Local verification — 2026-09-06
 
-This run uses macOS ARM64, Rust 1.92.0, and Python 3.12.12. The implementation is an uncommitted worktree based on `5f51eed8b325d1023dc86d6eee2786286059e8e2`. [The source manifest](software-verification.json) records the files and hashes for this run.
+Two runs happened on this date.
 
-| Check | Actual result |
-| --- | --- |
-| `cargo build --workspace` | Passed |
-| `cargo fmt --all --check` | Passed |
-| `cargo clippy --workspace --all-targets -- -D warnings` | Passed |
-| `cargo test --workspace` | 34 passed: 20 controller, 8 connector, 6 MCP interface tests |
-| `uv run ruff check python tests examples` | Passed |
-| `uv run ruff format --check python tests examples` | 15 files formatted |
-| `uv run pytest tests examples/acceptance -vv --junitxml=reports/software-tests.xml` | 15 passed in 29.01 seconds |
-| `git diff --check` | Passed |
+- 13:50 to 13:55 IST, the first run: macOS ARM64, Rust 1.92.0, Python 3.12.12, on the uncommitted worktree based on `5f51eed8b325d1023dc86d6eee2786286059e8e2`. It counted 34 Rust and 15 Python tests and produced the simulated runs below.
+- 19:00 to 20:11 IST, the second run: the same macOS host and a Linux container, on commit `0c285b3` plus the follow-up changes (the Linux verification files, a test timing fix in `crates/machine-use/tests/controller.rs`, and this report). [The source manifest](software-verification.json) records the files and hashes for the second run.
 
-The Python suite starts actual controllers, a private Jupyter Server, Python kernels, a Python MCP connector, the Rust stdio bridge, and Chromium. It verifies controller restart, retained data without code replay, the kernel limit, live view reconnection, client disconnection, scoped controls, and operation records. The existing TypeScript starter is unchanged and is outside these checks.
+## Software gates, second run
 
-Full results: [Rust test output](rust-tests.txt), [Python test report](software-tests.xml).
+| Host | System | Rust | Python |
+| --- | --- | --- | --- |
+| macOS | macOS 26.5.2, ARM64 | 1.92.0 | 3.12.12 |
+| Linux container | Debian 12 (`rust:1.92.0-bookworm`), aarch64, Docker Desktop on the same Mac, unprivileged user | 1.92.0 | 3.13.14 |
 
-## Simulated runs
+| Check | macOS, 20:09 IST | Linux container, 20:09 IST |
+| --- | --- | --- |
+| `cargo fmt --all --check` | Passed | Passed |
+| `cargo clippy --locked --workspace --all-targets -- -D warnings` | Passed | Passed |
+| `cargo test --locked --workspace` | 35 passed: 21 controller, 8 connector, 6 MCP interface tests | 35 passed: 21 controller, 8 connector, 6 MCP interface tests |
+| `cargo build --locked --workspace` | Passed | Passed |
+| `uv run ruff check python tests examples` | Passed | Passed |
+| `uv run ruff format --check python tests examples` | 16 files formatted | 16 files formatted |
+| `uv run pytest tests examples/acceptance -vv` | 16 passed in 33.09 seconds | 16 passed in 40.64 seconds |
+
+The macOS gates ran as one chained command. The Linux gates ran `verification/linux/verify.sh` inside the image that `verification/linux/Dockerfile` builds; [docs/verification.md](../docs/verification.md) has the build and run commands.
+
+Full results: [Rust test output, macOS](rust-tests.txt), [Python test report, macOS](software-tests.xml), [Python test report, Linux](linux-software-tests.xml).
+
+The Python suite starts actual controllers, a private Jupyter Server, Python kernels, a Python MCP connector, the Rust stdio bridge, and Chromium. It verifies controller restart, retained data without code replay, the kernel limit, live view reconnection, client disconnection, scoped controls, execution context, and operation records. The existing TypeScript starter is unchanged and is outside these checks.
+
+## Linux container history
+
+The container run passed on the fourth attempt. Each earlier attempt failed for one cause.
+
+1. 19:02 IST, as root. Rust: 35 passed. Python: 4 passed, 12 errors. Every test that starts the daemon failed at fixture setup with `private Jupyter Server exited with exit status: 1`. Jupyter Server prints `Running as root is not recommended. Use --allow-root to bypass.` and exits. Fix: the Dockerfile runs the gates as an unprivileged user, the same as a CI runner. Product code is unchanged.
+2. 19:42 IST, as the unprivileged user. Rust: `rediscovery_restarts_failed_observation_streams_without_duplicate_watchers` failed with `deadline has elapsed` at its 2 second bound. The other 34 tests passed. The Python gates did not run.
+3. 19:44 IST, same image. Rust: `cancellation_and_expired_deadlines_after_hooks_do_not_reach_the_connector` did not finish in 20 minutes and was stopped. Its SQLite state showed the second operation queued with a 30 millisecond deadline and failed with `deadline exceeded: before dispatch`, with `persistence_ms` of 46 for one store write. The controller expired the operation before the `before` hook ran, and the test waited for the hook without a bound. The process used no CPU while it waited.
+4. 20:09 IST, with the test fix. All gates passed (table above).
+
+Cause of attempts 2 and 3: one SQLite commit took about 50 milliseconds in the container (WAL journal, one fsync per commit, on the Docker Desktop virtual disk, with 21 tests writing in parallel). The tests assumed fast commits. The fix is in the test file only: every wait on background work uses the 30 second bound `WAIT_BOUND`; the cancellation test holds the hook until the `cancellation_requested` event is recorded and, for the deadline case, until the operation's own deadline has passed, instead of sleeping 10 and 50 milliseconds; the result-hook test waits for the `result_hook_failed` event instead of sleeping 20 milliseconds. The controller suite takes 1.2 seconds on macOS after the fix, against 0.6 seconds before, because the deadline case now holds the hook for about one second.
+
+## Simulated runs, first run
 
 The [live demonstration](live-demo.json) completes 59 tracking frames in 8.108 seconds. [The screenshot](live-view.png) shows the authenticated view while the operation runs. This is a simulator run. Its error values describe the target error before each motion command; they do not establish physical tracking accuracy.
 
@@ -37,7 +59,8 @@ The temporary demo controllers are stopped. The demonstration sessions are close
 
 | Requirement | Status |
 | --- | --- |
-| Linux software CI | Configured; not run in this session |
+| Linux software gates in a local container | Passed on 2026-09-06 (table above) |
+| Linux software CI (GitHub Actions) | Configured; not run in this session |
 | Windows software CI | Configured; not run in this session |
 | Physical Linux ARM64 controller on the Pi | Not run |
 | Five-minute physical camera and motion acceptance | [Not run](physical-camera-motion.json) |

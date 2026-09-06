@@ -1,6 +1,7 @@
 use std::{
     collections::BTreeMap,
     sync::{Arc, atomic::Ordering},
+    time::Duration,
 };
 
 use machine_use::connectors::simulator::Simulator;
@@ -17,6 +18,11 @@ use mu_core::{
 use serde_json::{Value, json};
 use tempfile::TempDir;
 
+/// Upper bound for waits on background work. One SQLite commit took about 50 ms in the
+/// Linux verification container, so every bound stays far above the expected duration.
+const WAIT_BOUND_MS: u64 = 30_000;
+const WAIT_BOUND: Duration = Duration::from_millis(WAIT_BOUND_MS);
+
 struct Fixture {
     controller: Controller,
     machine: Id,
@@ -31,6 +37,24 @@ fn agent() -> Principal {
         session: None,
         execution: None,
     }
+}
+async fn event_recorded(controller: &Controller, operation: Id, kind: &str) -> anyhow::Result<()> {
+    tokio::time::timeout(WAIT_BOUND, async {
+        loop {
+            if controller
+                .store()
+                .events(Some(operation), 0, 100)
+                .await?
+                .iter()
+                .any(|event| event.kind == kind)
+            {
+                return Ok::<_, Error>(());
+            }
+            tokio::time::sleep(Duration::from_millis(5)).await;
+        }
+    })
+    .await??;
+    Ok(())
 }
 fn operator() -> Principal {
     Principal {
@@ -97,7 +121,7 @@ impl Fixture {
         Ok(())
     }
     async fn result(&self, operation: Operation) -> anyhow::Result<Operation> {
-        Ok(self.controller.wait(operation.id, 6000).await?)
+        Ok(self.controller.wait(operation.id, WAIT_BOUND_MS).await?)
     }
 }
 
@@ -210,7 +234,10 @@ async fn uncertain_actions_survive_restart_and_are_never_replayed() -> anyhow::R
             80,
         )
         .await?;
-    assert_eq!(recovered.wait(blocked.id, 1000).await?.state, State::Failed);
+    assert_eq!(
+        recovered.wait(blocked.id, WAIT_BOUND_MS).await?.state,
+        State::Failed
+    );
     assert_eq!(fixture.simulator.dispatches.load(Ordering::SeqCst), 1);
     recovered
         .call(
@@ -237,7 +264,10 @@ async fn uncertain_actions_survive_restart_and_are_never_replayed() -> anyhow::R
             1000,
         )
         .await?;
-    assert_eq!(recovered.wait(next.id, 2000).await?.state, State::Completed);
+    assert_eq!(
+        recovered.wait(next.id, WAIT_BOUND_MS).await?.state,
+        State::Completed
+    );
     Ok(())
 }
 
@@ -615,7 +645,7 @@ async fn completion_requires_new_observations_and_retains_the_condition_and_evid
             100,
         )
         .await?;
-    let acknowledged = fixture.controller.wait(operation.id, 1000).await?;
+    let acknowledged = fixture.controller.wait(operation.id, WAIT_BOUND_MS).await?;
     assert_eq!(acknowledged.state, State::Acknowledged);
     assert!(
         acknowledged
@@ -803,19 +833,26 @@ async fn cancellation_and_expired_deadlines_after_hooks_do_not_reach_the_connect
         input: json!({}),
         completion: vec![],
     };
-    let operation = controller.submit(&agent(), task(), 1000).await?;
-    entered.notified().await;
+    let cancelled = controller.submit(&agent(), task(), WAIT_BOUND_MS).await?.id;
+    tokio::time::timeout(WAIT_BOUND, entered.notified()).await?;
     let cancel_controller = controller.clone();
-    let cancellation = tokio::spawn(async move { cancel_controller.cancel(operation.id).await });
-    tokio::time::sleep(std::time::Duration::from_millis(10)).await;
+    let cancellation = tokio::spawn(async move { cancel_controller.cancel(cancelled).await });
+    // The hook holds the operation until the cancellation is recorded, so the release
+    // cannot run before the cancel request.
+    event_recorded(&controller, cancelled, "cancellation_requested").await?;
     release.notify_one();
     assert_eq!(cancellation.await??.state, State::Cancelled);
-    let operation = controller.submit(&agent(), task(), 30).await?;
-    entered.notified().await;
-    tokio::time::sleep(std::time::Duration::from_millis(50)).await;
+    let operation = controller.submit(&agent(), task(), 1000).await?;
+    tokio::time::timeout(WAIT_BOUND, entered.notified()).await?;
+    // The hook holds the operation until its deadline has passed. A 30 ms deadline expired
+    // before the hook on slow storage, and the test waited for the hook without a bound.
+    tokio::time::sleep(Duration::from_millis(
+        operation.deadline.saturating_sub(now()) + 20,
+    ))
+    .await;
     release.notify_one();
     assert_eq!(
-        controller.wait(operation.id, 1000).await?.state,
+        controller.wait(operation.id, WAIT_BOUND_MS).await?.state,
         State::Failed
     );
     assert_eq!(simulator.dispatches.load(Ordering::SeqCst), 0);
@@ -851,18 +888,10 @@ async fn result_hook_failure_does_not_change_an_observed_outcome() -> anyhow::Re
         )
         .await?;
     assert_eq!(
-        controller.wait(operation.id, 2000).await?.state,
+        controller.wait(operation.id, WAIT_BOUND_MS).await?.state,
         State::Completed
     );
-    tokio::time::sleep(std::time::Duration::from_millis(20)).await;
-    assert!(
-        controller
-            .store()
-            .events(Some(operation.id), 0, 100)
-            .await?
-            .iter()
-            .any(|event| event.kind == "result_hook_failed")
-    );
+    event_recorded(&controller, operation.id, "result_hook_failed").await?;
     assert_eq!(
         controller
             .store()
@@ -886,7 +915,7 @@ impl Hook for SlowExecutionPolicy {
         operation: &Operation,
     ) -> mu_core::error::Result<PolicyDecision> {
         if operation.state == State::Running {
-            tokio::time::sleep(std::time::Duration::from_millis(80)).await;
+            tokio::time::sleep(Duration::from_millis(80)).await;
         }
         Ok(PolicyDecision::Abstain)
     }
@@ -916,7 +945,7 @@ async fn slow_authorization_cannot_dispatch_code_after_its_deadline() -> anyhow:
             60,
         )
         .await?;
-    let outcome = controller.wait(operation.id, 1000).await?;
+    let outcome = controller.wait(operation.id, WAIT_BOUND_MS).await?;
     assert_eq!(outcome.state, State::Failed);
     assert!(!outcome.dispatched);
     assert!(
@@ -966,7 +995,7 @@ async fn worker_extension_panic_marks_the_session_lost_without_stopping_the_cont
         )
         .await?;
     assert_eq!(
-        controller.wait(operation.id, 2000).await?.state,
+        controller.wait(operation.id, WAIT_BOUND_MS).await?.state,
         State::Unknown
     );
     assert_eq!(
@@ -1014,7 +1043,7 @@ async fn worker_extension_panic_marks_the_session_lost_without_stopping_the_cont
         .await?;
     assert_eq!(next.parent, None);
     assert_eq!(
-        controller.wait(next.id, 2000).await?.state,
+        controller.wait(next.id, WAIT_BOUND_MS).await?.state,
         State::Completed
     );
     Ok(())
@@ -1173,7 +1202,7 @@ async fn publishing_and_rolling_back_a_routine_changes_its_current_version_witho
                 .await?,
         )?;
         assert_eq!(
-            controller.wait(tested.id, 2000).await?.state,
+            controller.wait(tested.id, WAIT_BOUND_MS).await?.state,
             State::Completed
         );
         let request = Request::RoutinePublish {
@@ -1440,7 +1469,7 @@ async fn rediscovery_restarts_failed_observation_streams_without_duplicate_watch
         .controller
         .attach(fixture.machine, Id::new_v4(), connector.clone())
         .await?;
-    tokio::time::timeout(std::time::Duration::from_secs(2), async {
+    tokio::time::timeout(WAIT_BOUND, async {
         loop {
             if !fixture
                 .controller
@@ -1451,13 +1480,13 @@ async fn rediscovery_restarts_failed_observation_streams_without_duplicate_watch
             {
                 break;
             }
-            tokio::time::sleep(std::time::Duration::from_millis(1)).await;
+            tokio::time::sleep(Duration::from_millis(1)).await;
         }
         Ok::<_, Error>(())
     })
     .await??;
     fixture.controller.refresh(connection.id).await?;
-    tokio::time::timeout(std::time::Duration::from_secs(2), async {
+    tokio::time::timeout(WAIT_BOUND, async {
         while connector.starts.load(Ordering::SeqCst) != 2 {
             tokio::task::yield_now().await;
         }

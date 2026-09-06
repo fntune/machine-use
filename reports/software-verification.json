@@ -1,6 +1,6 @@
 {
   "verification_class": "software",
-  "base_commit": "5f51eed8b325d1023dc86d6eee2786286059e8e2",
+  "base_commit": "0c285b3d6d251e0f8a4e8c36e8dee1edd60c9bdd",
   "uncommitted_implementation": true,
   "host": {
     "system": "Darwin",
@@ -8,34 +8,20 @@
     "python": "3.12.12"
   },
   "jobs": {
-    "build": {
-      "command": "cargo build --workspace",
-      "started_at_unix": 1788682824,
+    "macos-gates": {
+      "command": "bash -c set\\ -euo\\ pipefail\\;\\ cd\\ /path/to/machine-use\\;\\ cargo\\ fmt\\ --all\\ --check\\;\\ cargo\\ clippy\\ --locked\\ --workspace\\ --all-targets\\ --\\ -D\\ warnings\\;\\ cargo\\ test\\ --locked\\ --workspace\\ 2\\>\\&1\\ \\|\\ tee\\ /tmp/report/rust-tests.txt\\;\\ cargo\\ build\\ --locked\\ --workspace\\;\\ uv\\ run\\ ruff\\ check\\ python\\ tests\\ examples\\;\\ uv\\ run\\ ruff\\ format\\ --check\\ python\\ tests\\ examples\\;\\ uv\\ run\\ pytest\\ tests\\ examples/acceptance\\ -vv\\ --junitxml=reports/software-tests.xml",
+      "started_at_unix": 1788705557,
       "exit_code": 0
     },
-    "lint": {
-      "command": "cargo clippy --workspace --all-targets -- -D warnings",
-      "started_at_unix": 1788682883,
-      "exit_code": 0
-    },
-    "tests": {
-      "command": "cargo test --workspace",
-      "started_at_unix": 1788682864,
-      "exit_code": 0
-    },
-    "python-tests": {
-      "command": "uv run pytest tests examples/acceptance -vv --junitxml=reports/software-tests.xml",
-      "started_at_unix": 1788682867,
-      "exit_code": 0
-    },
-    "benchmark": {
-      "command": "uv run python examples/benchmark.py --endpoint-file .machine-use/verification/state/endpoint.json --agent-token-file .machine-use/verification/state/agent.token --operator-token-file .machine-use/verification/state/operator.token --output reports/benchmark.json",
-      "started_at_unix": 1788682951,
+    "linux-container": {
+      "command": "bash -c docker\\ build\\ --progress\\ plain\\ -f\\ verification/linux/Dockerfile\\ -t\\ machine-use-verification:linux-arm64\\ .\\ \\&\\&\\ docker\\ run\\ --rm\\ -v\\ /path/to/machine-use/reports:/reports\\ machine-use-verification:linux-arm64",
+      "started_at_unix": 1788705522,
       "exit_code": 0
     }
   },
-  "source_manifest_sha256": "3037f9fa8c270d31676f02c429cfce9313607851d823e83a73256128077bf3b8",
+  "source_manifest_sha256": "26d6c41af130e2bc2d60f18ba2b1dabd83876091b329c93c6e9f559c73f776d9",
   "source_files": {
+    ".dockerignore": "0d94a53faa6917f75a64eb14b58653c3333a285ee747340fa2956d0d600ae931",
     ".github/workflows/verify.yml": "0ef42670836e58a78dc7f5143d21abeea112636eb88d02705059992289813ea6",
     ".gitignore": "8c2835289438038f3757f3ffdc2b88436c52083ba74dacb3ae5d94fab2d3cbbc",
     ".npmrc": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
@@ -83,7 +69,7 @@
     "apps/web/public/window.svg": "3d6c388b3b3f3ad96ccd0ddc1c6b518dfbab51128fb2d163fe42403b2fb74e7e",
     "apps/web/tsconfig.json": "0d0237fc599470f8796e839e3ebc3643028acbded457a0a6bf9a02eb25dd95fd",
     "crates/machine-use/Cargo.toml": "9b3287e9d9e994c84916c073c7bcf026894aacfc52c9f64c694305937265ac7e",
-    "crates/machine-use/src/auth.rs": "b2c057b2c7ab2776731f88f2a3a99dffe344aa557e633526833f5272d923b482",
+    "crates/machine-use/src/auth.rs": "a39ce15da5572497c30732ae3dfad3428cbc402835769f956897bd412a19cb22",
     "crates/machine-use/src/client.rs": "bed2b71272d47f0808ed426becb0d1798dcf1133d9eb342d74856a0741630507",
     "crates/machine-use/src/config.rs": "f3ed33e4dcbd66331afa5b9e932d227d7f39472d5d768861ac4c4c57656be32c",
     "crates/machine-use/src/connectors/mod.rs": "8ba3dd98bdad3a8fb33e4627755fde6b6917b822037e13dacf434fa3869ac43d",
@@ -91,28 +77,28 @@
     "crates/machine-use/src/connectors/simulator.rs": "236b7843160b46528fce13a995a2c3b46235c22ae26a1561b2b00ed2a30f5f3d",
     "crates/machine-use/src/connectors/ssh.rs": "2cbc5ba365941657f6b3ce745241ba2ae56b0dfa8327ac2afb438b694df01c3b",
     "crates/machine-use/src/connectors/upstream.rs": "584d288bcf096142326314db716f56cc2c3dd570035f6af3a9a7a3ad5f63dd29",
-    "crates/machine-use/src/jupyter.rs": "f15e1ac5d083ae90dcf3829d4a073320c8de990fc22952f48ea29b9f8b41ebc4",
+    "crates/machine-use/src/jupyter.rs": "8e647d10c3de1ac8ed178b5a186bd9f4739c775063677fa853078312e25a4d98",
     "crates/machine-use/src/lib.rs": "7b9cb2523fa2dabdb1b274d9972abfb78bc14f80b863fa0083d57eef11768a87",
     "crates/machine-use/src/main.rs": "46766b3f2a1f6a551c0493c140344c467d0c99d21e8f456427d453576423f34a",
-    "crates/machine-use/src/mcp.rs": "1f9c77ebbf9a6d4704bd6a542a1d8e1bf1900841e3cfa5a7c7976db09d8953b1",
+    "crates/machine-use/src/mcp.rs": "bbb08e78a94c718bf22a2a406aeecdc408e3e489cb2f469a7e728d39aa1b95c3",
     "crates/machine-use/src/process.rs": "29e9a5b37ce338e7943b699bb35830fcf6127dde00e822918c354903b1563902",
-    "crates/machine-use/src/server.rs": "f5890777cd0b58e849009e2e03de035f31792466a567098af2172a4c2351724e",
-    "crates/machine-use/tests/connectors.rs": "10da257c1726266c1080d36761cd4f4bd982c49de756d3aaa3d301764c5e7077",
-    "crates/machine-use/tests/controller.rs": "abde5a5647ac4fc7413bfb3636acf3cc3afb0569a5793881fb2af8c4c87af524",
-    "crates/machine-use/tests/interfaces.rs": "7582ca743cff06aabed53dbffcc09d79d0a3a1bb17da9743923122b740717bea",
+    "crates/machine-use/src/server.rs": "2ecc0928804a3544ee198500063e0f89e599a46dbda5f9ce5257effa6ecfed35",
+    "crates/machine-use/tests/connectors.rs": "eb33bc3c2baa44fa7383b4efa2a2fcb8187d51b3215aba562b0aa4e22e672b42",
+    "crates/machine-use/tests/controller.rs": "e8a8f0b913c89c20e7ae2dd87071f75da5a1ab350602f1a3577ca05f7c7e012c",
+    "crates/machine-use/tests/interfaces.rs": "e27a7e8c4a518943ea9c66b259df38c574c8bb82279292f9078d6adf0cefda7a",
     "crates/mu-core/Cargo.toml": "6d3552b24961587b7be796a372042e6d9249f52cff05abd3ce7f84988cbb09af",
     "crates/mu-core/src/api.rs": "25a19a248c98e03c713327d550c27fb4218a404e6ce04e584c51145f9ecf81d9",
-    "crates/mu-core/src/controller.rs": "82785779e1af43e76f80a7db9c9333f36b70bfd0d3af68a4c615a8c493d07aae",
+    "crates/mu-core/src/controller.rs": "cff3ea1c25d05f7dd9718ba11045ffdd540e4e174ef345fc486ece93efa08304",
     "crates/mu-core/src/error.rs": "6f01146e2c927ee75d3c548d57031bafdd5b82e4edcf67719c0169cd6e4da21b",
     "crates/mu-core/src/interface.rs": "689a37346203854dcdf282ab4cf1edaec73b800baae9a86c9ff37021c19a6e2c",
     "crates/mu-core/src/lib.rs": "9f1b201d347596bfb32faf73a7a860d53d855e5b088ad75feb25517ea40aa99a",
-    "crates/mu-core/src/model.rs": "e02159b774a3ffccda2b54dcb0c4e818de436bd1c4ad85255be6a417c0b21c5c",
+    "crates/mu-core/src/model.rs": "1203c2cc2081963da938715fff30f86c0dd03f6e840229ed0c9e250278c7f10e",
     "crates/mu-core/src/observation.rs": "c7102058b04c664ad99d24fe4e451eb61747d07117729132601e5398d7c858d3",
     "crates/mu-core/src/store.rs": "2216ff4752237099ec471c9bc47dea9514903e30b1dee27022fe4a327ae5cbec",
     "docs/extensions.md": "cc134530cd71bbeb4b011bb522a14f6235b322ce87675d40db4ff217bbcd216d",
     "docs/runtime.md": "b645180d7996aecda3b321960e6adb3e5bd566ded7d35270eac8178a4889befd",
     "docs/usage.md": "8dfe2dcd57dc61d97fc4f67ff68f9d18295afeda5bdc04f50128b503fad0c844",
-    "docs/verification.md": "63db846cd2a3f12ba08d398db3bf96e2564faeb49dc8d859c594bc04371e3cc5",
+    "docs/verification.md": "acb5ca46d3e9a22ee166a1b25045cbf027837417d845ef30026276f7465e0cde",
     "examples/acceptance/camera-motion.json": "3dcc71087e7b676fc028b94473076a715fc71d7767a2d40420bb0526160bf99c",
     "examples/acceptance/pc-recovery.json": "eb6a4a1d0d0974047d3c7e620c1417922357ae2e0eb4270e1ec7a3c17b7a1297",
     "examples/acceptance/report.py": "5243d34c2f3999a4208729d029d37ddbd739d24abb982334aa6da3fef43f816f",
@@ -148,16 +134,19 @@
     "pnpm-workspace.yaml": "08d75840c97ab0e72d1d9b5b84a17e47a2e06cb159a5fbec5ee0a6a56682dad7",
     "pyproject.toml": "4573af44e93b542d979f78b1e8e2d77c3407f0404bca294b94c692db76937b03",
     "python/machine_use/__init__.py": "1507e9baee2bf5555a0c695b5957c340d1b37817eb5d0a01f506f8159cb3509c",
-    "python/machine_use/client.py": "d562492aef66b1eddb822e7cb869a11561f0751db0f15fa0bed5e3adb6945a8b",
+    "python/machine_use/client.py": "a2b14a59be7a3979be30a8b1d9dba48c3e70785f4eea8835c1e346c25112a8be",
     "rust-toolchain.toml": "9084f06a996ac0edec375a19761cfa5f0febfda93a25a40a4f4487fba43bb8ed",
     "tests/python/conftest.py": "93d7c22ec6b1acb7cffe1575d7ae88033f63a748deb2ea234abd665235c179ac",
     "tests/python/test_bridge.py": "3492347bf87f45739341ebd9ef29520cf5e569de06376161d1b8a6ab0c42de86",
     "tests/python/test_restart.py": "004dd74eeb52781809ce9728640a11fbb441264f0356cb1235fba3716aa11f62",
     "tests/python/test_routines.py": "8973036ff0298115cf6868768cdec1b40a9e608a88a4896d562e7cdf30bf1bc2",
     "tests/python/test_service.py": "b64c24a7dea2f2d79340bad10ac6037a7ca58869ad48edc8addfa132b8476768",
+    "tests/python/test_sessions.py": "b87ea4a2460087dcb4eb39e0e1c5c9a0ccc3fccdb217eb601863d3e899c39432",
     "tests/python/test_view.py": "e616397c971228b3d3e2de1db810ee6302dacb538aa1b82421deafbd3d2df4a3",
     "turbo.json": "9333e232d58bedd28dbaeb714fc6c6f91e70d9f9466f43eb3669b730f2c4f88a",
-    "uv.lock": "b73267f5ce1a9cf105501f6ae4e36c23cd2cccc340a0b887c0d29ee5ff11a318"
+    "uv.lock": "b73267f5ce1a9cf105501f6ae4e36c23cd2cccc340a0b887c0d29ee5ff11a318",
+    "verification/linux/Dockerfile": "4ccf102377a1f595ff1ded10385655b6243a73c1d40cf332b1bfc04d420191b1",
+    "verification/linux/verify.sh": "8673184e069d89edb6cfa3d1875410f60e07025d30e06fbaef700ce2593158b5"
   },
   "physical_acceptance": "not_run",
   "remote_ci": "not_run"
