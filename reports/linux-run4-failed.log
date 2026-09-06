@@ -1,0 +1,145 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.14, pytest-9.1.1, pluggy-1.6.0 -- /work/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /work
+configfile: pyproject.toml
+plugins: anyio-4.15.1
+collecting ... collected 16 items
+
+tests/python/test_bridge.py::test_stdio_bridge_disconnect_leaves_controller_operation_running PASSED [  6%]
+tests/python/test_restart.py::test_controller_restart_retains_history_without_replaying_code_and_bounds_kernels PASSED [ 12%]
+tests/python/test_routines.py::test_calibrated_tracking_processing_target_loss_and_stale_frames PASSED [ 18%]
+tests/python/test_routines.py::test_nested_routines_keep_context_and_serialize_internal_writes FAILED [ 25%]
+tests/python/test_routines.py::test_experiment_coordinates_devices_and_improves_measured_objective FAILED [ 31%]
+tests/python/test_service.py::test_http_cli_mcp_auth_and_disconnected_clients PASSED [ 37%]
+tests/python/test_service.py::test_upstream_connector_uses_the_same_validation_and_policy PASSED [ 43%]
+tests/python/test_service.py::test_kernel_variables_saved_data_and_worker_failure PASSED [ 50%]
+tests/python/test_service.py::test_versioned_routine_runs_local_calls_and_reuses_kernel PASSED [ 56%]
+tests/python/test_service.py::test_live_view_has_scoped_cookie_without_credentials_in_bundle PASSED [ 62%]
+tests/python/test_sessions.py::test_retained_client_cannot_inherit_a_later_execution_context PASSED [ 68%]
+tests/python/test_view.py::test_live_view_reconnects_and_requests_both_cancellation_and_stop PASSED [ 75%]
+examples/acceptance/test_report.py::test_physical_evidence_requires_all_checks_and_declared_duration PASSED [ 81%]
+examples/acceptance/test_report.py::test_simulator_and_late_declarations_do_not_satisfy_physical_evidence PASSED [ 87%]
+examples/acceptance/test_report.py::test_tracking_requires_finite_values_within_both_declared_limits PASSED [ 93%]
+examples/acceptance/test_report.py::test_removing_a_required_check_from_both_documents_does_not_pass PASSED [100%]
+
+=================================== FAILURES ===================================
+_______ test_nested_routines_keep_context_and_serialize_internal_writes ________
+
+controller = {'agent': <machine_use.client.Client object at 0xffff9bed4b90>, 'operator': <machine_use.client.Client object at 0xffff9bf2b460>, 'machine': 'f0dd64fa-3d5f-4e01-abf2-53afe5ec64de', 'sensor': '98622bf7-b362-4784-95ff-8f75e289330d', ...}
+
+    def test_nested_routines_keep_context_and_serialize_internal_writes(
+        controller: dict[str, object],
+    ) -> None:
+        agent, operator, machine = controller["agent"], controller["operator"], controller["machine"]
+        move = agent.find(machine, "move")
+        source = f"""from concurrent.futures import ThreadPoolExecutor
+    def run(mu, inputs):
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            results = list(pool.map(lambda x: mu.call({move!r}, {{'x': x, 'y': 0, 'duration_ms': 150}}), [1, 2]))
+        return {{'positions': [result['x'] for result in results]}}
+    """
+        child = save_routine(
+            agent,
+            "two managed writes",
+            source,
+            [move],
+            [machine],
+            {"type": "object", "additionalProperties": False},
+        )
+        parent_source = f"""def run(mu, inputs):
+        child = mu.request('routine_test', reference={child["reference"]!r}, input={{}}, timeout_ms=10000)
+        result = mu.wait(child['id'], 15)
+        if result['state'] != 'completed':
+            raise RuntimeError(result)
+        return {{'child': result['id'], 'positions': result['result']['positions']}}
+    """
+        parent = save_routine(
+            agent,
+            "nested routine",
+            parent_source,
+            [move],
+            [machine],
+            {"type": "object", "additionalProperties": False},
+        )
+        allow(operator, machine, [], parent["reference"])
+        operation = agent.request(
+            "routine_test", reference=parent["reference"], input={}, timeout_ms=20000
+        )
+        operation = agent.wait(operation["id"], 30)
+>       assert operation["state"] == "completed", operation
+E       AssertionError: {'authorization': {'id': 'ec8ccecf-6c3b-4047-b7a4-a3c2c1566a72', 'source': 'grant'}, 'caller': {'actor': 'agent', 'execution': None, 'operator': False, 'session': None}, 'created_at': 1788716569743, 'deadline': 1788716589743, ...}
+E       assert 'paused' == 'completed'
+E         
+E         - completed
+E         + paused
+
+tests/python/test_routines.py:194: AssertionError
+_____ test_experiment_coordinates_devices_and_improves_measured_objective ______
+
+controller = {'agent': <machine_use.client.Client object at 0xffff9bed4b90>, 'operator': <machine_use.client.Client object at 0xffff9bf2b460>, 'machine': 'f0dd64fa-3d5f-4e01-abf2-53afe5ec64de', 'sensor': '98622bf7-b362-4784-95ff-8f75e289330d', ...}
+
+    def test_experiment_coordinates_devices_and_improves_measured_objective(
+        controller: dict[str, object],
+    ) -> None:
+        agent, operator, machine = controller["agent"], controller["operator"], controller["machine"]
+        sensor = controller["sensor"]
+        definitions = {
+            key: agent.find(machine, operation)
+            for key, operation in {
+                "motion": "move",
+                "grip": "grip",
+                "camera": "snapshot",
+                "rate": "rate",
+                "measure": "measure",
+            }.items()
+        }
+        source = (Path(__file__).resolve().parents[2] / "examples/routines/laboratory.py").read_text(
+            encoding="utf-8"
+        )
+        # A second machine is measured in the same routine, using the other implementation language.
+        external = agent.find(sensor, "measure")
+        source += f"\n_original_run = run\ndef run(mu, inputs):\n    result = _original_run(mu, inputs)\n    result['external_sensor'] = mu.call({external!r}, {{}})\n    return result\n"
+        routine = save_routine(
+            agent,
+            "coordinated laboratory",
+            source,
+            [*definitions.values(), external],
+            [machine],
+            {"type": "object"},
+        )
+        allow(operator, machine, [], routine["reference"])
+        operation = agent.request(
+            "routine_test",
+            reference=routine["reference"],
+            input={
+                **definitions,
+                "pickup": [1, 2],
+                "destination": [5, 6],
+                "iterations": 7,
+                "max_rate": 10,
+            },
+            timeout_ms=20000,
+        )
+        operation = agent.wait(operation["id"], 30)
+>       assert operation["state"] == "completed", operation
+E       AssertionError: {'authorization': None, 'caller': {'actor': 'agent', 'execution': None, 'operator': False, 'session': None}, 'created_at': 1788716583528, 'deadline': 1788716603528, ...}
+E       assert 'failed' == 'completed'
+E         
+E         - completed
+E         + failed
+
+tests/python/test_routines.py:253: AssertionError
+------------ generated xml file: /reports/linux-software-tests.xml -------------
+=========================== short test summary info ============================
+FAILED tests/python/test_routines.py::test_nested_routines_keep_context_and_serialize_internal_writes - AssertionError: {'authorization': {'id': 'ec8ccecf-6c3b-4047-b7a4-a3c2c1566a72', 'source': 'grant'}, 'caller': {'actor': 'agent', 'execution': None, 'operator': False, 'session': None}, 'created_at': 1788716569743, 'deadline': 1788716589743, ...}
+assert 'paused' == 'completed'
+  
+  - completed
+  + paused
+FAILED tests/python/test_routines.py::test_experiment_coordinates_devices_and_improves_measured_objective - AssertionError: {'authorization': None, 'caller': {'actor': 'agent', 'execution': None, 'operator': False, 'session': None}, 'created_at': 1788716583528, 'deadline': 1788716603528, ...}
+assert 'failed' == 'completed'
+  
+  - completed
+  + failed
+=================== 2 failed, 14 passed in 68.44s (0:01:08) ====================

@@ -1,28 +1,29 @@
 {
   "verification_class": "software",
-  "base_commit": "17d91274af0a7ad7cd9e7004169a6f00ac1abe21",
-  "uncommitted_implementation": true,
+  "base_commit": "a4afe84326d1ee4c70d424c4a51a59ac88241e8b",
+  "uncommitted_implementation": false,
   "host": {
     "system": "Darwin",
     "machine": "arm64",
-    "python": "3.12.12"
+    "python": "3.13.7"
   },
   "jobs": {
     "macos-and-linux-gates": {
-      "command": "bash -c set\\ -euo\\ pipefail\\;\\ cd\\ /path/to/machine-use\\;\\ echo\\ \\'===\\ macOS\\ ===\\'\\;\\ cargo\\ fmt\\ --all\\ --check\\;\\ cargo\\ clippy\\ --locked\\ --workspace\\ --all-targets\\ --\\ -D\\ warnings\\;\\ cargo\\ test\\ --locked\\ --workspace\\ 2\\>\\&1\\ \\|\\ tee\\ /tmp/report/rust-tests.txt\\;\\ cargo\\ build\\ --locked\\ --workspace\\;\\ uv\\ run\\ ruff\\ check\\ python\\ tests\\ examples\\;\\ uv\\ run\\ ruff\\ format\\ --check\\ python\\ tests\\ examples\\;\\ uv\\ run\\ pytest\\ tests\\ examples/acceptance\\ -vv\\ --junitxml=reports/software-tests.xml\\;\\ echo\\ \\'===\\ Linux\\ container\\ ===\\'\\;\\ docker\\ build\\ --progress\\ plain\\ -f\\ verification/linux/Dockerfile\\ -t\\ machine-use-verification:linux-arm64\\ .\\;\\ docker\\ run\\ --rm\\ -v\\ /path/to/machine-use/reports:/reports\\ machine-use-verification:linux-arm64",
-      "started_at_unix": 1788714609,
-      "exit_code": 0
+      "command": "bash -c set\\ -euo\\ pipefail\\;\\ cd\\ /path/to/machine-use\\;\\ echo\\ \\\"===\\ macOS\\ ===\\\"\\;\\ cargo\\ fmt\\ --all\\ --check\\;\\ cargo\\ clippy\\ --locked\\ --workspace\\ --all-targets\\ --\\ -D\\ warnings\\;\\ cargo\\ test\\ --locked\\ --workspace\\ \\|\\ tee\\ /tmp/report/rust-tests.txt\\;\\ cargo\\ build\\ --locked\\ --workspace\\;\\ uv\\ run\\ ruff\\ check\\ python\\ tests\\ examples\\;\\ uv\\ run\\ ruff\\ format\\ --check\\ python\\ tests\\ examples\\;\\ uv\\ run\\ pytest\\ tests\\ examples/acceptance\\ -vv\\ --junitxml=reports/software-tests.xml\\;\\ echo\\ \\\"===\\ Linux\\ container\\ ===\\\"\\;\\ docker\\ build\\ --progress\\ plain\\ -f\\ verification/linux/Dockerfile\\ -t\\ machine-use-verification:linux-arm64\\ .\\;\\ docker\\ run\\ --rm\\ -v\\ /path/to/machine-use/reports:/reports\\ machine-use-verification:linux-arm64",
+      "started_at_unix": 1788716374,
+      "exit_code": 1,
+      "passed": false
     }
   },
-  "source_manifest_sha256": "8345502cb18ddc01648998076e3b886bab12250193f1fc27424f7414e688726d",
+  "source_manifest_sha256": "b13f7d26560dbcefacd67e38c8fdc50e66d776e6b8c5c434faa7c835950c5cab",
   "source_files": {
     ".dockerignore": "0d94a53faa6917f75a64eb14b58653c3333a285ee747340fa2956d0d600ae931",
-    ".github/workflows/verify.yml": "0ef42670836e58a78dc7f5143d21abeea112636eb88d02705059992289813ea6",
+    ".github/workflows/verify.yml": "91f644804b8e31e00c5931afdcb84fcf2aa0c3a73fab3ddcefbe9b4a2a75cbd0",
     ".gitignore": "8c2835289438038f3757f3ffdc2b88436c52083ba74dacb3ae5d94fab2d3cbbc",
     ".npmrc": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-    "Cargo.lock": "6dbc3344aa00522869c3339eec0816e0d4245561dc5bd320018b217845f26c2e",
-    "Cargo.toml": "6a8091d8173efcf67ec5ef048e4a9546f85a64314bfa1f4c589782daf9738de2",
-    "README.md": "653dc321755e73a2b1c97e1b058dcd97e26f81f1ddc1c52b04ba2ca6d32d7d3d",
+    "Cargo.lock": "165e85cc161814f96726c39544e36a8deb910a30561d6a0710584d50fdf880d2",
+    "Cargo.toml": "3389e97c5265fda773642dd8515ec91a94eb41f45942f5d1f936f226763d5a24",
+    "README.md": "4286ce3f58c569c3a07c2705a2a622f1e5b76b97db245609cea0f0f8f47b127f",
     "apps/docs/.gitignore": "aff8a8f64634f90d6fa196be9e5441e7fc293285902dd1dd2170583ace77a45e",
     "apps/docs/README.md": "a672b2d0eff4d5620899a1c5085b1f8f9a33f2ec5c38fca2090290922c768205",
     "apps/docs/app/favicon.ico": "2b8ad2d33455a8f736fc3a8ebf8f0bdea8848ad4c0db48a2833bd0f9cd775932",
@@ -63,11 +64,12 @@
     "apps/web/public/vercel.svg": "90364018e584568db238b777e87790249cc58a55c1e921ae56ed4915662be582",
     "apps/web/public/window.svg": "3d6c388b3b3f3ad96ccd0ddc1c6b518dfbab51128fb2d163fe42403b2fb74e7e",
     "apps/web/tsconfig.json": "0d0237fc599470f8796e839e3ebc3643028acbded457a0a6bf9a02eb25dd95fd",
-    "crates/machine-use/Cargo.toml": "9b3287e9d9e994c84916c073c7bcf026894aacfc52c9f64c694305937265ac7e",
+    "crates/machine-use/Cargo.toml": "2b035820555713eb22e6dada840a96051e561eaf35a87cf57fbc638399b6cc6f",
     "crates/machine-use/src/auth.rs": "a39ce15da5572497c30732ae3dfad3428cbc402835769f956897bd412a19cb22",
     "crates/machine-use/src/client.rs": "bed2b71272d47f0808ed426becb0d1798dcf1133d9eb342d74856a0741630507",
-    "crates/machine-use/src/config.rs": "f3ed33e4dcbd66331afa5b9e932d227d7f39472d5d768861ac4c4c57656be32c",
-    "crates/machine-use/src/connectors/mod.rs": "8ba3dd98bdad3a8fb33e4627755fde6b6917b822037e13dacf434fa3869ac43d",
+    "crates/machine-use/src/config.rs": "318d39acc65562cf51f5b0e0619f6b89765d3b80db6522618d484abee39736fd",
+    "crates/machine-use/src/connectors/ble.rs": "5502d210d79cccc1a524718c20fc9b15f3ebad3266bd566bce0b46dc9eeb82e7",
+    "crates/machine-use/src/connectors/mod.rs": "743fa0653818d788e0ebd5e899a75a5e486cf189d232ed87c5e73fa477b03666",
     "crates/machine-use/src/connectors/pikvm.rs": "d3bfca7a54e335f67eadf69ad6c5bc01c272a6a86cfbfa0ba7e9bdfce98dd97c",
     "crates/machine-use/src/connectors/simulator.rs": "236b7843160b46528fce13a995a2c3b46235c22ae26a1561b2b00ed2a30f5f3d",
     "crates/machine-use/src/connectors/ssh.rs": "2cbc5ba365941657f6b3ce745241ba2ae56b0dfa8327ac2afb438b694df01c3b",
@@ -78,7 +80,7 @@
     "crates/machine-use/src/mcp.rs": "532f6f0bd184b97d3fd3e7f10386a608e44d8b0a5580c47f61b8e61e525bca82",
     "crates/machine-use/src/process.rs": "29e9a5b37ce338e7943b699bb35830fcf6127dde00e822918c354903b1563902",
     "crates/machine-use/src/server.rs": "2ecc0928804a3544ee198500063e0f89e599a46dbda5f9ce5257effa6ecfed35",
-    "crates/machine-use/tests/connectors.rs": "eb33bc3c2baa44fa7383b4efa2a2fcb8187d51b3215aba562b0aa4e22e672b42",
+    "crates/machine-use/tests/connectors.rs": "0f293af83f5253a417ad6359203dd7b50cbff0ad4ba8bb40fffe29845ef51e4b",
     "crates/machine-use/tests/controller.rs": "e8a8f0b913c89c20e7ae2dd87071f75da5a1ab350602f1a3577ca05f7c7e012c",
     "crates/machine-use/tests/interfaces.rs": "25071c23b3e1c67371dddc3197d357ce95442bba2e1ff3a1cf5ada5fc44895da",
     "crates/mu-core/Cargo.toml": "6d3552b24961587b7be796a372042e6d9249f52cff05abd3ce7f84988cbb09af",
@@ -90,9 +92,9 @@
     "crates/mu-core/src/model.rs": "0a90cfbf37c7933e592eb604498e16b556e5f45caf92526cb1567032c60d3186",
     "crates/mu-core/src/observation.rs": "c7102058b04c664ad99d24fe4e451eb61747d07117729132601e5398d7c858d3",
     "crates/mu-core/src/store.rs": "2216ff4752237099ec471c9bc47dea9514903e30b1dee27022fe4a327ae5cbec",
-    "docs/extensions.md": "0bac149464e73128e300a30d81f0f5e49c5d778a59610437a04a981c3ee67efc",
+    "docs/extensions.md": "7861819d94a35be8b541cfb2feae62b41a49d7932787bee37f76ba7b2bb4b791",
     "docs/runtime.md": "b645180d7996aecda3b321960e6adb3e5bd566ded7d35270eac8178a4889befd",
-    "docs/usage.md": "8dfe2dcd57dc61d97fc4f67ff68f9d18295afeda5bdc04f50128b503fad0c844",
+    "docs/usage.md": "0a6b986ca3f07fd09c2f3ca69ecd9ea2bfb41c00390450cdb47415b517642845",
     "docs/verification.md": "acb5ca46d3e9a22ee166a1b25045cbf027837417d845ef30026276f7465e0cde",
     "examples/acceptance/camera-motion.json": "3dcc71087e7b676fc028b94473076a715fc71d7767a2d40420bb0526160bf99c",
     "examples/acceptance/pc-recovery.json": "eb6a4a1d0d0974047d3c7e620c1417922357ae2e0eb4270e1ec7a3c17b7a1297",
@@ -100,6 +102,7 @@
     "examples/acceptance/results.json": "4b2e5ff141bb94e76d0b9fe83a65521021583199edfeb51ceb4b6feb7933cbe1",
     "examples/acceptance/test_report.py": "3e2e4896eb389eb7af953648e9943951aa2f98363656d9ea52cb4e06f07668b0",
     "examples/benchmark.py": "b59845fde14fa8119ac949b0c94691a6f6923cc444be8238cb0595129cf5394b",
+    "examples/ble.toml": "901750ffac2bd1775dd12e603b52caaf60cb28f22d4fde1db7d9edc1a8b89ec7",
     "examples/mcp_sensor.py": "bcd2a53594a95c076051d2a986be6eb4fa4768e5f365ac71b985affcac0b6754",
     "examples/pc.toml": "5169ded8776c1ba827b0379247ba2b5d2dad946417e7390448e56d9b03741870",
     "examples/routines/laboratory.py": "bb02c0523288f9c2c1a0d8743ef46a69367a67e3c998ae9bb9190151455e824d",
@@ -140,9 +143,19 @@
     "tests/python/test_view.py": "e616397c971228b3d3e2de1db810ee6302dacb538aa1b82421deafbd3d2df4a3",
     "turbo.json": "9333e232d58bedd28dbaeb714fc6c6f91e70d9f9466f43eb3669b730f2c4f88a",
     "uv.lock": "b73267f5ce1a9cf105501f6ae4e36c23cd2cccc340a0b887c0d29ee5ff11a318",
-    "verification/linux/Dockerfile": "4ccf102377a1f595ff1ded10385655b6243a73c1d40cf332b1bfc04d420191b1",
+    "verification/linux/Dockerfile": "f5e60068937edc41743b176dd093c7af03832023ae077f1f49f18d8f7530e188",
     "verification/linux/verify.sh": "8673184e069d89edb6cfa3d1875410f60e07025d30e06fbaef700ce2593158b5"
   },
   "physical_acceptance": "not_run",
-  "remote_ci": "not_run"
+  "remote_ci": "not_run",
+  "failing_gate": {
+    "gate": "uv run pytest tests examples/acceptance",
+    "host": "linux container",
+    "failed": [
+      "tests/python/test_routines.py::test_nested_routines_keep_context_and_serialize_internal_writes",
+      "tests/python/test_routines.py::test_experiment_coordinates_devices_and_improves_measured_objective"
+    ],
+    "status": "intermittent, cause not identified",
+    "detail": "reports/verification.md, section 'Unresolved intermittent failure in the container'"
+  }
 }
