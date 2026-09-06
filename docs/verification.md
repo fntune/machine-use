@@ -31,6 +31,17 @@ On Linux machines without browser system libraries, use `uv run playwright insta
 
 The [CI workflow](../.github/workflows/verify.yml) runs the same gates on three operating systems with no hardware skip gates. A local macOS pass does not prove the Linux or Windows jobs passed. Record the commit, command, platform, time, and result for each completed gate. Keep compiler or environment failures distinct from product behavior failures.
 
+### Linux container
+
+`verification/linux/` runs the same gates in a Debian container without a Linux host. Build the image from the repository root and mount `reports/` for the JUnit file:
+
+```sh
+docker build -f verification/linux/Dockerfile -t machine-use-verification:linux .
+docker run --rm -v "$PWD/reports:/reports" machine-use-verification:linux
+```
+
+The container writes `reports/linux-software-tests.xml`. It runs the gates as an unprivileged user, because Jupyter Server exits with status 1 when it runs as root, and the execution backend starts a private Jupyter Server from the daemon under test. `.dockerignore` keeps `target/`, `.venv/`, the private state directories, and the TypeScript starter out of the build context.
+
 ## Simulator benchmark
 
 Start the simulator with Python execution enabled. Then run:

@@ -1,0 +1,13 @@
+# Keep the Docker build context small. The Linux verification Dockerfile copies only
+# the Rust workspace, the Python package, tests, and examples.
+.git/
+target/
+.venv/
+node_modules/
+.turbo/
+.next/
+.machine-use/
+.machine-use-*/
+reports/
+apps/
+packages/
