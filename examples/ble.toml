@@ -1,0 +1,26 @@
+# Copy and edit. Replace the target with your own peripheral.
+listen = "127.0.0.1:7331"
+state_dir = ".machine-use-ble"
+queue_capacity = 128
+observation_capacity = 256
+expose_capabilities = false
+
+[[machines]]
+id = "0f3c7b1e-6c1a-4a2f-9a8e-2b5d4c7e91a0"
+name = "ble peripheral"
+
+[[connectors]]
+id = "5d2a9c74-8f31-4e6b-b0d5-3a1c8e7f2b64"
+machine = "0f3c7b1e-6c1a-4a2f-9a8e-2b5d4c7e91a0"
+kind = "ble"
+[connectors.settings]
+# Supply exactly one target. Linux and Windows report a MAC address. macOS reports a
+# CoreBluetooth identifier that differs on every host, so prefer the advertised name there.
+address = "AA:BB:CC:DD:EE:FF"
+# name = "My Sensor"
+compatibility = "ble-gatt-v1"
+scan_timeout_ms = 10000
+connect_timeout_ms = 10000
+
+# Every writable characteristic starts with an unknown effect, so the controller denies it.
+# Classify it with definition_classify, supplying the evidence, before you request approval.

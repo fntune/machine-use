@@ -25,6 +25,14 @@ Build a controller with `Controller::open`, supply its execution backend and hoo
 
 The simulator is the native reference implementation. It enforces an absolute circular workspace, publishes camera and state observations, and implements observable cancellation and stop. Its constraints and outcome behavior are useful examples; they are not limits for physical equipment.
 
+## Enumerating a protocol
+
+The [BLE connector](../crates/machine-use/src/connectors/ble.rs) is the reference for a connector that reads its capabilities from the protocol rather than declaring them in Rust. It maps every GATT characteristic through its property flags: a readable characteristic becomes a property read that observes, a writable one becomes a property write whose effect is unknown, and a characteristic that only notifies becomes an event. The key is `{service}.{characteristic}`, and a write appends `.write` so both capabilities of one characteristic stay distinct.
+
+Two rules carry over to any protocol-enumerating connector. A declared permission is not a declared effect, so an enumerated write stays unknown until an operator classifies it. A transport that confirms nothing returns acknowledgement, not completion: a GATT write without response is acknowledged.
+
+The connector reaches the peripheral through its own `Link` trait, so its tests supply a fake peripheral and run without hardware. Vendor UUIDs keep their number in the key. The Bluetooth SIG assigned number tables are proprietary and grant no license, so this repository copies only the few short names it decodes.
+
 ## Hooks
 
 `Hook` provides discovery, connection-change, before-execution, after-result, and policy methods. Default methods leave normal behavior unchanged. Policy can allow, require confirmation, deny, or abstain. A policy hook does not remove input validation or absolute connector constraints. Keep machine-reported text as data and retain its source; do not convert it into trusted instructions.

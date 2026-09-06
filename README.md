@@ -2,7 +2,7 @@
 
 Machine-use lets existing AI agents discover and operate machines through configured connections. A Rust controller owns connections, managed operations, approvals, and durable evidence. Optional Python kernels execute reusable routines with local feedback and no intermediate model decisions.
 
-The controller runs independently of the target and agent client. Small boards need only support their connector's protocol. The supplied connectors cover a deterministic laboratory simulator, upstream MCP services, PiKVM, and SSH.
+The controller runs independently of the target and agent client. Small boards need only support their connector's protocol. The supplied connectors cover a deterministic laboratory simulator, upstream MCP services, PiKVM, SSH, and Bluetooth Low Energy. The BLE connector reads its capabilities from the GATT attribute table, so a peripheral needs no configuration entry per characteristic.
 
 **Release status:** software and simulator verification are separate from physical acceptance. The camera and motion run and the PC recovery and dual-boot demonstration remain **NOT RUN** until compatible equipment, limits, credentials, media, and disk requirements are supplied. See [verification](docs/verification.md).
 

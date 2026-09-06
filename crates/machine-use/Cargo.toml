@@ -12,6 +12,7 @@ anyhow.workspace = true
 async-trait.workspace = true
 axum.workspace = true
 base64.workspace = true
+btleplug.workspace = true
 clap.workspace = true
 futures.workspace = true
 reqwest.workspace = true

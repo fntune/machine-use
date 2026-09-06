@@ -1,3 +1,4 @@
+pub mod ble;
 pub mod pikvm;
 pub mod simulator;
 pub mod ssh;

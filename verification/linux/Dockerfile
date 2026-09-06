@@ -1,6 +1,9 @@
 FROM rust:1.92.0-bookworm
 COPY --from=ghcr.io/astral-sh/uv:0.11.21 /uv /uvx /bin/
 RUN rustup component add rustfmt clippy
+# btleplug reaches BlueZ over D-Bus on Linux, so libdbus-sys needs these headers to build.
+RUN apt-get update && apt-get install -y --no-install-recommends libdbus-1-dev pkg-config \
+    && rm -rf /var/lib/apt/lists/*
 ENV UV_PYTHON_INSTALL_DIR=/opt/python
 RUN uv python install 3.13
 # Jupyter Server exits with status 1 when it runs as root ("Running as root is not

@@ -14,6 +14,7 @@ use serde_json::Value;
 
 use crate::{
     connectors::{
+        ble::{Ble, BleConfig},
         pikvm::{Pikvm, PikvmConfig},
         simulator::Simulator,
         ssh::{Ssh, SshConfig},
@@ -165,6 +166,9 @@ impl Config {
                     .await?,
                 ),
                 "ssh" => Arc::new(Ssh::new(serde_json::from_value::<SshConfig>(
+                    connection.settings.clone(),
+                )?)?),
+                "ble" => Arc::new(Ble::new(serde_json::from_value::<BleConfig>(
                     connection.settings.clone(),
                 )?)?),
                 "mcp" => Arc::new(
