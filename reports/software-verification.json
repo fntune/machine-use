@@ -1,6 +1,6 @@
 {
   "verification_class": "software",
-  "base_commit": "a4afe84326d1ee4c70d424c4a51a59ac88241e8b",
+  "base_commit": "d6e419034ffcd8d2d2f4c80472009bc154bbe907",
   "uncommitted_implementation": false,
   "host": {
     "system": "Darwin",
@@ -8,11 +8,17 @@
     "python": "3.13.7"
   },
   "jobs": {
-    "macos-and-linux-gates": {
+    "macos-and-linux-gates-fourth-run": {
       "command": "bash -c set\\ -euo\\ pipefail\\;\\ cd\\ /path/to/machine-use\\;\\ echo\\ \\\"===\\ macOS\\ ===\\\"\\;\\ cargo\\ fmt\\ --all\\ --check\\;\\ cargo\\ clippy\\ --locked\\ --workspace\\ --all-targets\\ --\\ -D\\ warnings\\;\\ cargo\\ test\\ --locked\\ --workspace\\ \\|\\ tee\\ /tmp/report/rust-tests.txt\\;\\ cargo\\ build\\ --locked\\ --workspace\\;\\ uv\\ run\\ ruff\\ check\\ python\\ tests\\ examples\\;\\ uv\\ run\\ ruff\\ format\\ --check\\ python\\ tests\\ examples\\;\\ uv\\ run\\ pytest\\ tests\\ examples/acceptance\\ -vv\\ --junitxml=reports/software-tests.xml\\;\\ echo\\ \\\"===\\ Linux\\ container\\ ===\\\"\\;\\ docker\\ build\\ --progress\\ plain\\ -f\\ verification/linux/Dockerfile\\ -t\\ machine-use-verification:linux-arm64\\ .\\;\\ docker\\ run\\ --rm\\ -v\\ /path/to/machine-use/reports:/reports\\ machine-use-verification:linux-arm64",
       "started_at_unix": 1788716374,
       "exit_code": 1,
       "passed": false
+    },
+    "macos-and-linux-gates-fifth-run": {
+      "command": "bash -c set\\ -euo\\ pipefail\\;\\ cd\\ /path/to/machine-use\\;\\ echo\\ \\\"===\\ macOS\\ ===\\\"\\;\\ cargo\\ fmt\\ --all\\ --check\\;\\ cargo\\ clippy\\ --locked\\ --workspace\\ --all-targets\\ --\\ -D\\ warnings\\;\\ cargo\\ test\\ --locked\\ --workspace\\ \\|\\ tee\\ /tmp/report/rust-tests.txt\\;\\ cargo\\ build\\ --locked\\ --workspace\\;\\ uv\\ run\\ ruff\\ check\\ python\\ tests\\ examples\\;\\ uv\\ run\\ ruff\\ format\\ --check\\ python\\ tests\\ examples\\;\\ uv\\ run\\ pytest\\ tests\\ examples/acceptance\\ -vv\\ --junitxml=reports/software-tests.xml\\;\\ echo\\ \\\"===\\ Linux\\ container\\ ===\\\"\\;\\ docker\\ build\\ --progress\\ plain\\ -f\\ verification/linux/Dockerfile\\ -t\\ machine-use-verification:linux-arm64\\ .\\;\\ docker\\ run\\ --rm\\ -v\\ /path/to/machine-use/reports:/reports\\ machine-use-verification:linux-arm64",
+      "started_at_unix": 1788719121,
+      "exit_code": 0,
+      "passed": true
     }
   },
   "source_manifest_sha256": "b13f7d26560dbcefacd67e38c8fdc50e66d776e6b8c5c434faa7c835950c5cab",
@@ -151,6 +157,8 @@
   "failing_gate": {
     "gate": "uv run pytest tests examples/acceptance",
     "host": "linux container",
+    "run": "fourth, 2026-09-06 23:13 IST",
+    "passed_on_rerun": "fifth run and twelve further container runs",
     "failed": [
       "tests/python/test_routines.py::test_nested_routines_keep_context_and_serialize_internal_writes",
       "tests/python/test_routines.py::test_experiment_coordinates_devices_and_improves_measured_objective"

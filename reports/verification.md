@@ -1,20 +1,21 @@
 # Local verification — 2026-09-06
 
-Four runs happened on this date.
+Five runs happened on this date.
 
 - 13:50 to 13:55 IST, the first run: macOS ARM64 only, Rust 1.92.0, Python 3.12.12, on the uncommitted worktree based on `5f51eed8b325d1023dc86d6eee2786286059e8e2`. It counted 34 Rust and 15 Python tests and produced the simulated runs below.
 - 20:09 IST, the second run: the same macOS host and a Linux container, on commit `0c285b3` plus the Linux verification files and a test timing fix.
 - 22:41 IST, the third run: both hosts, on commit `17d9127` plus the MCP tool annotations.
-- 23:12 IST, the fourth run: both hosts, on commit `06705e5` plus the Bluetooth Low Energy connector. Every gate passed except the Python suite in the Linux container, which failed two tests. The tables below record this run. [The source manifest](software-verification.json) holds its files and hashes. The failure is unresolved and has its own section.
+- 23:12 IST, the fourth run: both hosts, on commit `06705e5` plus the Bluetooth Low Energy connector. Every gate passed except the Python suite in the Linux container, which failed two tests. The failure is unresolved and has its own section.
+- 23:56 IST, the fifth run: both hosts, on the committed tree at `a4afe84`. Every gate passed. The tables below record this run. [The source manifest](software-verification.json) holds its files and hashes, and records both the fourth run and the fifth.
 
-## Software gates, fourth run
+## Software gates, fifth run
 
 | Host | System | Rust | Python |
 | --- | --- | --- | --- |
 | macOS | macOS 26.5.2, ARM64 | 1.92.0 | 3.12.12 |
 | Linux container | Debian 12 (`rust:1.92.0-bookworm`), aarch64, Docker Desktop on the same Mac, unprivileged user | 1.92.0 | 3.13.14 |
 
-| Check | macOS, 23:12 IST | Linux container, 23:13 IST |
+| Check | macOS, 23:56 IST | Linux container, 23:58 IST |
 | --- | --- | --- |
 | `cargo fmt --all --check` | Passed | Passed |
 | `cargo clippy --locked --workspace --all-targets -- -D warnings` | Passed | Passed |
@@ -22,23 +23,23 @@ Four runs happened on this date.
 | `cargo build --locked --workspace` | Passed | Passed |
 | `uv run ruff check python tests examples` | Passed | Passed |
 | `uv run ruff format --check python tests examples` | 16 files formatted | 16 files formatted |
-| `uv run pytest tests examples/acceptance -vv` | 16 passed in 37.18 seconds | **2 failed, 14 passed in 68.44 seconds** |
+| `uv run pytest tests examples/acceptance -vv` | 16 passed in 32.38 seconds | 16 passed in 68.56 seconds |
 
 The Rust count grew from 36 to 43. The Bluetooth Low Energy connector adds seven tests.
 
-The Linux Python failure is the only failing gate in this run. It is described under "Unresolved
-intermittent failure in the container" below. A controlled comparison there shows the previous
-commit behaves the same way, so the connector this run added is not the cause.
+The fourth run at 23:12 IST used the same commands and the same commit content. It differed in one
+result: the Linux Python suite failed two tests. That failure is described under "Unresolved
+intermittent failure in the container" below. A passing fifth run does not close it.
 
 The macOS gates ran as one chained command. The Linux gates ran `verification/linux/verify.sh` inside the image that `verification/linux/Dockerfile` builds; [docs/verification.md](../docs/verification.md) has the build and run commands.
 
 Full results: [Rust test output, macOS](rust-tests.txt), [Python test report, macOS](software-tests.xml),
-[Python output of the failing Linux run](linux-run4-failed.log).
+[Python test report, Linux](linux-software-tests.xml). All three come from the fifth run.
 
-The JUnit file [linux-software-tests.xml](linux-software-tests.xml) does not hold the failing run.
-The repeat runs described below wrote to the same path and replaced it, so it now holds the last of
-those runs, which passed all 16 tests in 34.14 seconds. The failing run's own output is in the log
-file above, and its per-test durations are in the table below.
+The fourth run's failing output is kept separately, in
+[linux-run4-failed.log](linux-run4-failed.log). Its JUnit file is gone. The repeat runs described
+below wrote to the same path and replaced it before the fifth run overwrote it again. The log file
+holds the failing run's output, and its per-test durations are in the table below.
 
 The Python suite starts actual controllers, a private Jupyter Server, Python kernels, a Python MCP connector, the Rust stdio bridge, and Chromium. It verifies controller restart, retained data without code replay, the kernel limit, live view reconnection, client disconnection, scoped controls, execution context, and operation records. The existing TypeScript starter is unchanged and is outside these checks.
 
@@ -118,7 +119,8 @@ operation deadline expired. The nested routine test sets a 10 second deadline on
 operation, and 13.77 seconds is consistent with that child expiring and the parent then raising.
 The experiment test sets a 20 second deadline and stopped at 20.59 seconds.
 
-Nineteen further runs followed on the same image, in this order.
+Twenty-five further runs followed, in this order. Seventeen of them ran the whole suite on this
+commit. Two ran part of the suite, and six ran the whole suite on the previous commit.
 
 | Time, IST | Configuration | Runs | Failures | Failing tests |
 | --- | --- | ---: | ---: | --- |
@@ -137,8 +139,8 @@ time. Every failure left an operation in `paused`, `failed`, or `unknown` instea
 every one of them ran Python in a kernel. The failure is therefore not tied to one test. It reaches
 whichever operation is running when it happens.
 
-Seventeen runs of this commit produced three failures, and all three fell inside a 26 minute window.
-The ten runs after 23:41 all passed.
+Counting whole-suite runs on this commit, seventeen ran and three failed. The three failures fell
+inside a 26 minute window, and the ten such runs after 23:41 all passed.
 
 The bind mount is not the cause. It looked like one after the 23:35 window, and the two runs that
 followed removed that reading. The previous commit passed six times with the mount, and this commit
@@ -146,7 +148,9 @@ then passed six more times with the same mount and the same directory, at 38 to 
 the previous commit's 37 to 48 seconds. The two commits behave the same.
 
 Restricting the processor to one half did not reproduce the failure either, so a shortage of
-processor time is not the cause on its own.
+processor time is not the cause on its own. Neither is elapsed time. The fifth run's container took
+68.56 seconds for the same suite and passed all 16 tests, against 68.44 seconds for the failing
+run.
 
 The Bluetooth Low Energy connector is not involved. Its connector is constructed only through the
 `ble` configuration kind, no test configuration names that kind, and the previous commit shows the
@@ -193,7 +197,7 @@ The temporary demo controllers are stopped. The demonstration sessions are close
 
 | Requirement | Status |
 | --- | --- |
-| Linux software gates in a local container | Rust gates passed on 2026-09-06. The Python suite fails intermittently; see the unresolved failure section. |
+| Linux software gates in a local container | Passed on 2026-09-06 in the fifth run. The Python suite failed once before that and the cause is unresolved; see the unresolved failure section. |
 | Linux software CI (GitHub Actions) | Configured; not run in this session |
 | Windows software CI | Configured; not run in this session |
 | Physical Linux ARM64 controller on the Pi | Not run |
