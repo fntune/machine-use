@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Machine-use experiment</title>
+<style>
+body{font:16px system-ui;margin:2rem auto;max-width:1000px;background:#10151c;color:#e4edf7;padding:0 1rem}header{display:flex;align-items:center;justify-content:space-between}button{font:inherit;padding:.6rem 1rem;cursor:pointer}main{display:grid;grid-template-columns:1fr 1fr;gap:1rem}section{background:#1a2330;padding:1rem;border-radius:8px}img{width:100%;image-rendering:auto}pre{white-space:pre-wrap;word-break:break-word;max-height:400px;overflow:auto}#error{color:#ffadad}@media(max-width:640px){main{grid-template-columns:1fr}}
+</style>
+<header><h1>Machine-use experiment</h1><button id="stop" disabled>Request stop</button></header>
+<p id="status">Connecting to the existing operation…</p><p id="error" role="alert"></p>
+<div id="stop-results" hidden aria-live="polite"><p id="cancel-result"></p><p id="stop-result"></p><p>The request results do not establish that physical motion has stopped. Check device observations.</p></div>
+<main><section><h2>Observation</h2><img id="image" alt="Latest retained observation"><pre id="metrics"></pre></section><section><h2>Progress</h2><pre id="progress"></pre></section></main>
+<script type="module">
+const config = await (await fetch("./config.json")).json();
+let cursor = 0;
+let lastImage;
+const call = async (method, params) => {
+  const response = await fetch("../api", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({method,params})});
+  const result = await response.json();
+  if (!response.ok) throw new Error(result.error ?? response.statusText);
+  return result.value;
+};
+if(config.stop){
+  const button = document.querySelector("#stop");
+  button.disabled = false;
+  button.onclick = async () => {
+    button.disabled = true;
+    document.querySelector("#stop-results").hidden = false;
+    const requests = [
+      {label:"Operation cancellation", target:"#cancel-result", method:"cancel", params:{id:config.operation}},
+      {label:"Supported stop", target:"#stop-result", method:"invoke", params:{definition:config.stop,input:{}}},
+    ];
+    await Promise.all(requests.map(async request => {
+      const target = document.querySelector(request.target);
+      target.textContent = `${request.label}: requesting`;
+      try {
+        const operation = await call(request.method, request.params);
+        target.dataset.operation = operation.id;
+        target.dataset.state = operation.state;
+        target.textContent = `${request.label}: ${operation.state} (${operation.id})`;
+      } catch(error) {
+        target.dataset.state = "request_failed";
+        target.textContent = `${request.label}: request failed: ${error.message}`;
+      }
+    }));
+  };
+}
+async function refresh(){
+  try {
+    const [operation,events]=await Promise.all([call("operation",{id:config.operation}),call("events",{operation:config.operation,since:cursor,limit:100})]);
+    document.querySelector("#status").textContent=`Operation ${operation.id} · ${operation.state}`;
+    document.querySelector("#error").textContent=operation.error??"";
+    for(const event of events){cursor=event.sequence;if(event.kind.startsWith("procedure.")){document.querySelector("#metrics").textContent=JSON.stringify(event.data,null,2);const artifact=event.data.derived??event.data.artifact;if(artifact&&artifact!==lastImage){document.querySelector("#image").src=`../artifacts/${artifact}`;lastImage=artifact;}}}
+    if(events.length){const panel=document.querySelector("#progress");panel.textContent=(panel.textContent+events.map(event=>`${event.timestamp} ${event.kind}`).join("\n")+"\n").split("\n").slice(-80).join("\n");}
+  }catch(error){document.querySelector("#error").textContent=error.message;}
+  setTimeout(refresh,500);
+}
+refresh();
+</script>
+</html>

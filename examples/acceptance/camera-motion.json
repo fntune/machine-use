@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "scenario": "camera_motion",
+  "verification_class": "physical",
+  "status": "not_run",
+  "declared_at_ms": null,
+  "operator": null,
+  "controller": {"host": null, "os": "Linux", "architecture": "aarch64"},
+  "hardware": {"camera": null, "motion_controller": null, "stop_mechanism": null},
+  "machines": [],
+  "calibration": null,
+  "trajectory": {"description": null, "coordinate_frame": null, "duration_s": 300},
+  "tolerance": {"maximum_error": null, "unit": "mm", "metric": "simultaneously observed target-to-tool distance"},
+  "observation_age_limit_ms": null,
+  "physical_limits": {"description": null, "enforcement_location": null},
+  "required_checks": ["calibration", "tracking", "target_loss", "stale_observation", "stop", "limit_refusal", "live_view", "controller_access"],
+  "notes": "Fill and save the declaration before the physical run. A simulator run cannot satisfy this declaration."
+}

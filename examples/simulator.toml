@@ -1,0 +1,21 @@
+# Copy this file to the repository root and adjust the absolute Python paths.
+listen = "127.0.0.1:7331"
+state_dir = ".machine-use"
+queue_capacity = 128
+observation_capacity = 256
+expose_capabilities = false
+
+[jupyter]
+python = "/absolute/path/to/machine-use/.venv/bin/python"
+sdk_path = "/absolute/path/to/machine-use/python"
+kernel = "python3"
+max_kernels = 8
+
+[[machines]]
+id = "98f32238-8a1e-4860-9e62-26ef8ab1305c"
+name = "simulated-laboratory"
+
+[[connectors]]
+id = "0e126194-7d01-48db-a735-5bcd78a3baf4"
+machine = "98f32238-8a1e-4860-9e62-26ef8ab1305c"
+kind = "simulator"

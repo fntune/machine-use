@@ -1,0 +1,31 @@
+# Copy to the root and replace the absolute paths.
+listen = "127.0.0.1:7331"
+state_dir = ".machine-use-upstream"
+queue_capacity = 128
+observation_capacity = 256
+expose_capabilities = false
+
+[[machines]]
+id = "2945c9db-dedb-437a-a260-fd8a4c1607b4"
+name = "Python MCP sensor"
+
+[[connectors]]
+id = "bcac776e-e972-41ee-a66a-761909d40ce3"
+machine = "2945c9db-dedb-437a-a260-fd8a4c1607b4"
+kind = "mcp"
+[connectors.settings]
+program = "/absolute/path/to/machine-use/.venv/bin/python"
+args = ["/absolute/path/to/machine-use/examples/mcp_sensor.py"]
+compatibility = "example-sensor-v1"
+verified_tools = ["gain"]
+[connectors.settings.effects]
+measure = "observe"
+gain = "configure"
+[connectors.settings.limits.gain]
+type = "object"
+properties = { value = { type = "number", minimum = 0, maximum = 4 } }
+
+# To use a remote connector, remove program and args, then set these fields
+# inside [connectors.settings]:
+# url = "https://connector.example.invalid/mcp"
+# token_env = "MACHINE_USE_UPSTREAM_TOKEN"

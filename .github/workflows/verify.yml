@@ -1,0 +1,49 @@
+name: Portable controller verification
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  software:
+    name: Rust, Python, MCP, and browser (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@1.92.0
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.11.21"
+          python-version: "3.13"
+          enable-cache: true
+      - run: cargo fmt --all --check
+      - run: cargo clippy --locked --workspace --all-targets -- -D warnings
+      - run: cargo test --locked --workspace
+      - run: cargo build --locked --workspace
+      - run: uv sync --locked --all-extras
+      - run: uv run ruff check python tests examples
+      - name: Install browser and Linux libraries
+        if: runner.os == 'Linux'
+        run: uv run playwright install --with-deps chromium
+      - name: Install browser
+        if: runner.os != 'Linux'
+        run: uv run playwright install chromium
+      - run: uv run pytest tests examples/acceptance --junitxml=reports/software-tests.xml
+      - name: Retain software test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: software-${{ matrix.os }}
+          path: reports/software-tests.xml
+          if-no-files-found: warn

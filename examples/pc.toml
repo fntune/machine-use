@@ -1,0 +1,37 @@
+# Copy and edit. Preserve the PC machine UUID across an OS installation.
+listen = "127.0.0.1:7331"
+state_dir = ".machine-use-pc"
+queue_capacity = 128
+observation_capacity = 256
+expose_capabilities = false
+
+[[machines]]
+id = "60019d56-16f5-4413-b926-c15af4ef9143"
+name = "pc"
+
+[[connectors]]
+id = "1f3e7433-f581-4d24-a659-00f57365a1c2"
+machine = "60019d56-16f5-4413-b926-c15af4ef9143"
+kind = "pikvm"
+[connectors.settings]
+url = "https://pikvm.example.invalid/"
+username_env = "MACHINE_USE_PIKVM_USER"
+password_env = "MACHINE_USE_PIKVM_PASSWORD"
+ca_file = "/absolute/path/to/pikvm-ca.pem"
+compatibility = "pc-pikvm-wiring-v1"
+
+[[connectors]]
+id = "dd6792a2-efad-4b11-adb1-bc89653b192b"
+machine = "60019d56-16f5-4413-b926-c15af4ef9143"
+kind = "ssh"
+[connectors.settings]
+host = "pc.example.invalid"
+user = "operator"
+port = 22
+identity_file = "/absolute/path/to/ssh-private-key"
+known_hosts = "/absolute/path/to/known_hosts"
+compatibility = "pc-windows-openssh-v1"
+
+# Configure the Linux SSH endpoint with another connection UUID if both OS
+# contracts must be retained at the same time. Use the same machine UUID.
+# Credentials belong in the controller process environment or private files.

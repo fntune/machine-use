@@ -1,159 +1,111 @@
-# Turborepo starter
+# Machine-use
 
-This Turborepo starter is maintained by the Turborepo core team.
+Machine-use lets existing AI agents discover and operate machines through configured connections. A Rust controller owns connections, managed operations, approvals, and durable evidence. Optional Python kernels execute reusable routines with local feedback and no intermediate model decisions.
 
-## Using this example
+The controller runs independently of the target and agent client. Small boards need only support their connector's protocol. The supplied connectors cover a deterministic laboratory simulator, upstream MCP services, PiKVM, and SSH.
 
-Run the following command:
+**Release status:** software and simulator verification are separate from physical acceptance. The camera and motion run and the PC recovery and dual-boot demonstration remain **NOT RUN** until compatible equipment, limits, credentials, media, and disk requirements are supplied. See [verification](docs/verification.md).
 
-```sh
-npx create-turbo@latest
-```
+## Start a simulator
 
-## What's inside?
-
-This Turborepo includes the following packages/apps:
-
-### Apps and Packages
-
-- `docs`: a [Next.js](https://nextjs.org/) app
-- `web`: another [Next.js](https://nextjs.org/) app
-- `@repo/ui`: a stub React component library shared by both `web` and `docs` applications
-- `@repo/eslint-config`: `eslint` configurations (includes `@next/eslint-plugin-next` and `eslint-config-prettier`)
-- `@repo/typescript-config`: `tsconfig.json`s used throughout the monorepo
-
-Each package/app is 100% [TypeScript](https://www.typescriptlang.org/).
-
-### Utilities
-
-This Turborepo has some additional tools already setup for you:
-
-- [TypeScript](https://www.typescriptlang.org/) for static type checking
-- [ESLint](https://eslint.org/) for code linting
-- [Prettier](https://prettier.io) for code formatting
-
-### Build
-
-To build all apps and packages, run the following command:
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended):
+Requirements: Rust 1.92 with Cargo. Python execution additionally requires Python 3.12 or later and the packages in the `execution` extra. Use `uv sync --all-extras` for development, examples, and tests.
 
 ```sh
-cd my-turborepo
-turbo build
+cargo build --workspace
+cargo run -- init
+cargo run -- serve
 ```
 
-Without global `turbo`, use your package manager:
+Keep the controller running. From another terminal:
 
 ```sh
-cd my-turborepo
-npx turbo build
-yarn exec turbo build
-pnpm exec turbo build
+cargo run -- list
+cargo run -- inspect
+cargo run -- schema invoke
 ```
 
-You can build a specific package by using a [filter](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters):
+The initial configuration has one simulator and no Python backend. State is stored under `.machine-use`. The controller creates private `agent.token` and `operator.token` files. Do not paste these files into prompts or generated views.
 
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed:
+For Python execution, install the environment and configure its interpreter:
 
 ```sh
-turbo build --filter=docs
+uv sync --all-extras
 ```
 
-Without global `turbo`:
+Add this table to `machine-use.toml`, then restart the controller:
+
+```toml
+[jupyter]
+python = "/absolute/path/to/machine-use/.venv/bin/python"
+sdk_path = "/absolute/path/to/machine-use/python"
+kernel = "python3"
+```
+
+On Windows, use the environment's `.venv/Scripts/python.exe`. `python3` in this table is the Jupyter kernel name. Use an absolute interpreter path so the daemon does not depend on a terminal's active environment.
+
+## Connect an agent
+
+Configure an MCP client to run the stdio bridge:
+
+```json
+{
+  "command": "/absolute/path/to/machine-use/target/debug/machine-use",
+  "args": ["--config", "/absolute/path/to/machine-use/machine-use.toml", "mcp"]
+}
+```
+
+Start the daemon before the bridge. The bridge reads the configured agent token file and connects to the daemon; closing the bridge does not stop the daemon. Direct MCP clients use the authenticated `/mcp` HTTP endpoint. Configure their bearer token through their private credential settings.
+
+The default MCP interface has four tools: `machine_use_search`, `machine_use_describe`, `machine_use_call`, and `machine_use_image`. Search retrieves small capability summaries. Describe retrieves the schema for a method. Call submits that method to the same service used by the SDK and CLI. Image retrieves an existing image artifact for visual inspection. Set `expose_capabilities = true` to list individual capability tools as well.
+
+## Use the SDK or CLI
+
+The Python SDK uses the same controller and retains operation identifiers:
+
+```python
+from pathlib import Path
+
+from machine_use.client import Client
+
+token = Path(".machine-use/agent.token").read_text(encoding="utf-8")
+with Client("http://127.0.0.1:7331", token) as mu:
+    machines = mu.request("machines")
+    machine = machines[0]["id"]
+    state = mu.find(machine, "state")
+    result = mu.call(state, {})
+```
+
+Writes without a grant return an operation in `pending_approval`. An operator resumes the same operation:
 
 ```sh
-npx turbo build --filter=docs
-yarn exec turbo build --filter=docs
-pnpm exec turbo build --filter=docs
+cargo run -- approve OPERATION_ID --reason "The declared motion is authorized"
 ```
 
-### Develop
+`machine-use call request.json` submits any typed request. `machine-use schema METHOD` prints its exact schema. CLI subcommands and the Rust SDK are described in [usage](docs/usage.md). Extension interfaces and another-language connector are described in [extensions](docs/extensions.md).
 
-To develop all apps and packages, run the following command:
+## Routines, visual feedback, and views
 
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended):
+Agents save Python routines with typed inputs, machine bindings, required capability versions, preconditions, completion checks, and calibration references. A tested version can be published and invoked repeatedly in a retained kernel. The simulator examples include image processing, target tracking, coordinated motion and gripping, and measured parameter adjustment.
+
+- [Laboratory routine](examples/routines/laboratory.py)
+- [Visual tracking routine](examples/routines/track.py)
+- [Generated view bundle](examples/view/index.html)
+- [Benchmark and acceptance instructions](docs/verification.md)
+- [Runtime, authorization, and failure contract](docs/runtime.md)
+
+Python execution uses the configured OS account's permissions. Policy governs managed operations; it does not restrict code's direct OS or network access. Use the execution interface only with trusted operators and agents.
+
+## Development
 
 ```sh
-cd my-turborepo
-turbo dev
+cargo fmt --all --check
+cargo clippy --workspace --all-targets -- -D warnings
+cargo test --workspace
+cargo build --workspace
+uv run ruff check python tests examples
+uv run pytest tests examples/acceptance
 ```
 
-Without global `turbo`, use your package manager:
+The software tests start actual controllers, private Python kernels, and an upstream MCP connector. CI runs these gates on Linux, macOS, and Windows. A CI workflow is a configuration, not evidence that those remote jobs have passed.
 
-```sh
-cd my-turborepo
-npx turbo dev
-yarn exec turbo dev
-pnpm exec turbo dev
-```
-
-You can develop a specific package by using a [filter](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters):
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed:
-
-```sh
-turbo dev --filter=web
-```
-
-Without global `turbo`:
-
-```sh
-npx turbo dev --filter=web
-yarn exec turbo dev --filter=web
-pnpm exec turbo dev --filter=web
-```
-
-### Remote Caching
-
-> [!TIP]
-> Vercel Remote Cache is free for all plans. Get started today at [vercel.com](https://vercel.com/signup?utm_source=remote-cache-sdk&utm_campaign=free_remote_cache).
-
-Turborepo can use a technique known as [Remote Caching](https://turborepo.dev/docs/core-concepts/remote-caching) to share cache artifacts across machines, enabling you to share build caches with your team and CI/CD pipelines.
-
-By default, Turborepo will cache locally. To enable Remote Caching you will need an account with Vercel. If you don't have an account you can [create one](https://vercel.com/signup?utm_source=turborepo-examples), then enter the following commands:
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended):
-
-```sh
-cd my-turborepo
-turbo login
-```
-
-Without global `turbo`, use your package manager:
-
-```sh
-cd my-turborepo
-npx turbo login
-yarn exec turbo login
-pnpm exec turbo login
-```
-
-This will authenticate the Turborepo CLI with your [Vercel account](https://vercel.com/docs/concepts/personal-accounts/overview).
-
-Next, you can link your Turborepo to your Remote Cache by running the following command from the root of your Turborepo:
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed:
-
-```sh
-turbo link
-```
-
-Without global `turbo`:
-
-```sh
-npx turbo link
-yarn exec turbo link
-pnpm exec turbo link
-```
-
-## Useful Links
-
-Learn more about the power of Turborepo:
-
-- [Tasks](https://turborepo.dev/docs/crafting-your-repository/running-tasks)
-- [Caching](https://turborepo.dev/docs/crafting-your-repository/caching)
-- [Remote Caching](https://turborepo.dev/docs/core-concepts/remote-caching)
-- [Filtering](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters)
-- [Configuration Options](https://turborepo.dev/docs/reference/configuration)
-- [CLI Usage](https://turborepo.dev/docs/reference/command-line-reference)
+The existing TypeScript starter apps and packages remain in the repository. They are separate from the headless Rust controller and are not required to use it. A bundled agent, maintained installer, appliance image, general-purpose dashboard, and additional execution languages are outside this release.

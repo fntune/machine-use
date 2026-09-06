@@ -1,0 +1,1847 @@
+{
+  "schema_version": 1,
+  "verification_class": "simulated",
+  "recorded_at_ms": 1788682953061,
+  "host": {
+    "os": "Darwin",
+    "machine": "arm64"
+  },
+  "machine": "bd7a2b24-5302-49ce-a51d-7cf04a6b6d3a",
+  "routine": {
+    "id": "7ebfd87a-2420-453d-900a-fd8f0aa058e1",
+    "version": 1
+  },
+  "preparatory_test_operation": "c8f85034-1b68-4b5c-8847-b63251f5b755",
+  "fixture": {
+    "rates": [
+      0,
+      2,
+      4,
+      6
+    ],
+    "rate": {
+      "id": "d6083284-44a0-4175-a466-710fd3bdece9",
+      "version": 1
+    },
+    "measure": {
+      "id": "325fcf66-36d2-4f6b-9f6a-4ab158096079",
+      "version": 1
+    }
+  },
+  "completion": "Each observed bubbles value equals (rate - 4)^2; final equals best",
+  "notes": [
+    "All cases start with rate 0 and execute the same 10 managed operations.",
+    "Routine test, publication, discovery, grant setup, and evidence retrieval are excluded.",
+    "Cold creates a new kernel; warm reuses that kernel. The Jupyter Server is already running.",
+    "Each measured external client is new; its first HTTP request establishes a connection.",
+    "The individual-call case is a Python driver, not a sequence of real model turns.",
+    "Context bytes measure JSON bodies at the external SDK boundary, excluding headers.",
+    "Internal worker calls stay outside that boundary and remain in operation records.",
+    "Per-operation timings can overlap. Optional network/device values can be unavailable.",
+    "persistence_ms measures the final operation checkpoint, not all SQLite writes.",
+    "dispatch_ms includes final validation, the dispatch checkpoint, and connector execution."
+  ],
+  "cases": [
+    {
+      "mode": "individual_calls",
+      "wall_ms": 22.1917089947965,
+      "measurement": {
+        "http_requests": 20,
+        "request_body_bytes": 2420,
+        "response_body_bytes": 15226,
+        "context_bytes": 17646,
+        "context_definition": "All measured external SDK JSON request and response bodies",
+        "estimated_tokens_at_four_bytes_per_token": 4412,
+        "token_count_status": "estimate; no tokenizer or model provider counts supplied",
+        "actual_model_requests": 0,
+        "model_context_bytes": null,
+        "model_context_status": "unavailable; no model participates in this benchmark",
+        "operation_roots": [
+          "b1499a16-c771-40bd-8346-120ee77e184f",
+          "246a3ad9-4b16-42ef-87c4-c8ef5ede5a20",
+          "600a54ed-78dd-4b3d-b5b8-857dee0e94aa",
+          "eb981fa1-54d0-493c-b19a-5208851bfd51",
+          "f56faf83-479a-4578-91fb-a626c5dbc455",
+          "34fb5016-06ef-4896-9857-fea1d9742d68",
+          "df805e88-82ae-4bc2-a954-64412902f737",
+          "d7e87dc2-5f87-4bd1-ac08-6ece8042166f",
+          "bf68fae9-9b44-4612-9166-aa2c811b6120",
+          "db22a169-45d0-4ded-a04a-bd5618c29e19"
+        ]
+      },
+      "result": {
+        "trials": [
+          {
+            "rate": 0,
+            "bubbles": 16.0
+          },
+          {
+            "rate": 2,
+            "bubbles": 4.0
+          },
+          {
+            "rate": 4,
+            "bubbles": 0.0
+          },
+          {
+            "rate": 6,
+            "bubbles": 4.0
+          }
+        ],
+        "best": {
+          "rate": 4,
+          "bubbles": 0.0
+        },
+        "final_bubbles": 0.0
+      },
+      "operations": [
+        {
+          "authorization": {
+            "id": "64999783-6307-4aad-b9dd-cd7b5b48d1a5",
+            "source": "grant"
+          },
+          "caller": {
+            "actor": "agent",
+            "operator": false,
+            "session": null
+          },
+          "created_at": 1788682952695,
+          "deadline": 1788682982695,
+          "dispatched": true,
+          "dispatched_at": 1788682952697,
+          "error": null,
+          "evidence": [],
+          "id": "b1499a16-c771-40bd-8346-120ee77e184f",
+          "machines": [
+            "bd7a2b24-5302-49ce-a51d-7cf04a6b6d3a"
+          ],
+          "parent": null,
+          "result": {
+            "rate": 0.0
+          },
+          "root": "b1499a16-c771-40bd-8346-120ee77e184f",
+          "state": "completed",
+          "task": {
+            "completion": [],
+            "definition": {
+              "id": "d6083284-44a0-4175-a466-710fd3bdece9",
+              "version": 1
+            },
+            "input": {
+              "rate": 0
+            },
+            "kind": "capability"
+          },
+          "timings": {
+            "device_ms": null,
+            "dispatch_ms": 0,
+            "network_ms": null,
+            "persistence_ms": 0,
+            "queue_ms": 1,
+            "request_bytes": 127,
+            "result_bytes": 12,
+            "round_trip_ms": null,
+            "verification_ms": 0,
+            "worker_ms": 0
+          },
+          "updated_at": 1788682952697
+        },
+        {
+          "authorization": {
+            "source": "observation"
+          },
+          "caller": {
+            "actor": "agent",
+            "operator": false,
+            "session": null
+          },
+          "created_at": 1788682952698,
+          "deadline": 1788682982698,
+          "dispatched": true,
+          "dispatched_at": 1788682952699,
+          "error": null,
+          "evidence": [],
+          "id": "246a3ad9-4b16-42ef-87c4-c8ef5ede5a20",
+          "machines": [],
+          "parent": null,
+          "result": {
+            "bubbles": 16.0,
+            "sharpness": 0.02702702702702703
+          },
+          "root": "246a3ad9-4b16-42ef-87c4-c8ef5ede5a20",
+          "state": "completed",
+          "task": {
+            "completion": [],
+            "definition": {
+              "id": "325fcf66-36d2-4f6b-9f6a-4ab158096079",
+              "version": 1
+            },
+            "input": {},
+            "kind": "capability"
+          },
+          "timings": {
+            "device_ms": null,
+            "dispatch_ms": 0,
+            "network_ms": null,
+            "persistence_ms": 0,
+            "queue_ms": 1,
+            "request_bytes": 119,
+            "result_bytes": 48,
+            "round_trip_ms": null,
+            "verification_ms": 0,
+            "worker_ms": 0
+          },
+          "updated_at": 1788682952699
+        },
+        {
+          "authorization": {
+            "id": "64999783-6307-4aad-b9dd-cd7b5b48d1a5",
+            "source": "grant"
+          },
+          "caller": {
+            "actor": "agent",
+            "operator": false,
+            "session": null
+          },
+          "created_at": 1788682952700,
+          "deadline": 1788682982700,
+          "dispatched": true,
+          "dispatched_at": 1788682952701,
+          "error": null,
+          "evidence": [],
+          "id": "600a54ed-78dd-4b3d-b5b8-857dee0e94aa",
+          "machines": [
+            "bd7a2b24-5302-49ce-a51d-7cf04a6b6d3a"
+          ],
+          "parent": null,
+          "result": {
+            "rate": 2.0
+          },
+          "root": "600a54ed-78dd-4b3d-b5b8-857dee0e94aa",
+          "state": "completed",
+          "task": {
+            "completion": [],
+            "definition": {
+              "id": "d6083284-44a0-4175-a466-710fd3bdece9",
+              "version": 1
+            },
+            "input": {
+              "rate": 2
+            },
+            "kind": "capability"
+          },
+          "timings": {
+            "device_ms": null,
+            "dispatch_ms": 0,
+            "network_ms": null,
+            "persistence_ms": 0,
+            "queue_ms": 1,
+            "request_bytes": 127,
+            "result_bytes": 12,
+            "round_trip_ms": null,
+            "verification_ms": 0,
+            "worker_ms": 0
+          },
+          "updated_at": 1788682952701
+        },
+        {
+          "authorization": {
+            "source": "observation"
+          },
+          "caller": {
+            "actor": "agent",
+            "operator": false,
+            "session": null
+          },
+          "created_at": 1788682952703,
+          "deadline": 1788682982703,
+          "dispatched": true,
+          "dispatched_at": 1788682952703,
+          "error": null,
+          "evidence": [],
+          "id": "eb981fa1-54d0-493c-b19a-5208851bfd51",
+          "machines": [],
+          "parent": null,
+          "result": {
+            "bubbles": 4.0,
+            "sharpness": 0.02702702702702703
+          },
+          "root": "eb981fa1-54d0-493c-b19a-5208851bfd51",
+          "state": "completed",
+          "task": {
+            "completion": [],
+            "definition": {
+              "id": "325fcf66-36d2-4f6b-9f6a-4ab158096079",
+              "version": 1
+            },
+            "input": {},
+            "kind": "capability"
+          },
+          "timings": {
+            "device_ms": null,
+            "dispatch_ms": 0,
+            "network_ms": null,
+            "persistence_ms": 0,
+            "queue_ms": 0,
+            "request_bytes": 119,
+            "result_bytes": 47,
+            "round_trip_ms": null,
+            "verification_ms": 0,
+            "worker_ms": 0
+          },
+          "updated_at": 1788682952704
+        },
+        {
+          "authorization": {
+            "id": "64999783-6307-4aad-b9dd-cd7b5b48d1a5",
+            "source": "grant"
+          },
+          "caller": {
+            "actor": "agent",
+            "operator": false,
+            "session": null
+          },
+          "created_at": 1788682952705,
+          "deadline": 1788682982705,
+          "dispatched": true,
+          "dispatched_at": 1788682952706,
+          "error": null,
+          "evidence": [],
+          "id": "f56faf83-479a-4578-91fb-a626c5dbc455",
+          "machines": [
+            "bd7a2b24-5302-49ce-a51d-7cf04a6b6d3a"
+          ],
+          "parent": null,
+          "result": {
+            "rate": 4.0
+          },
+          "root": "f56faf83-479a-4578-91fb-a626c5dbc455",
+          "state": "completed",
+          "task": {
+            "completion": [],
+            "definition": {
+              "id": "d6083284-44a0-4175-a466-710fd3bdece9",
+              "version": 1
+            },
+            "input": {
+              "rate": 4
+            },
+            "kind": "capability"
+          },
+          "timings": {
+            "device_ms": null,
+            "dispatch_ms": 0,
+            "network_ms": null,
+            "persistence_ms": 0,
+            "queue_ms": 0,
+            "request_bytes": 127,
+            "result_bytes": 12,
+            "round_trip_ms": null,
+            "verification_ms": 0,
+            "worker_ms": 0
+          },
+          "updated_at": 1788682952706
+        },
+        {
+          "authorization": {
+            "source": "observation"
+          },
+          "caller": {
+            "actor": "agent",
+            "operator": false,
+            "session": null
+          },
+          "created_at": 1788682952707,
+          "deadline": 1788682982707,
+          "dispatched": true,
+          "dispatched_at": 1788682952707,
+          "error": null,
+          "evidence": [],
+          "id": "34fb5016-06ef-4896-9857-fea1d9742d68",
+          "machines": [],
+          "parent": null,
+          "result": {
+            "bubbles": 0.0,
+            "sharpness": 0.02702702702702703
+          },
+          "root": "34fb5016-06ef-4896-9857-fea1d9742d68",
+          "state": "completed",
+          "task": {
+            "completion": [],
+            "definition": {
+              "id": "325fcf66-36d2-4f6b-9f6a-4ab158096079",
+              "version": 1
+            },
+            "input": {},
+            "kind": "capability"
+          },
+          "timings": {
+            "device_ms": null,
+            "dispatch_ms": 0,
+            "network_ms": null,
+            "persistence_ms": 0,
+            "queue_ms": 0,
+            "request_bytes": 119,
+            "result_bytes": 47,
+            "round_trip_ms": null,
+            "verification_ms": 0,
+            "worker_ms": 0
+          },
+          "updated_at": 1788682952708
+        },
+        {
+          "authorization": {
+            "id": "64999783-6307-4aad-b9dd-cd7b5b48d1a5",
+            "source": "grant"
+          },
+          "caller": {
+            "actor": "agent",
+            "operator": false,
+            "session": null
+          },
+          "created_at": 1788682952709,
+          "deadline": 1788682982709,
+          "dispatched": true,
+          "dispatched_at": 1788682952710,
+          "error": null,
+          "evidence": [],
+          "id": "df805e88-82ae-4bc2-a954-64412902f737",
+          "machines": [
+            "bd7a2b24-5302-49ce-a51d-7cf04a6b6d3a"
+          ],
+          "parent": null,
+          "result": {
+            "rate": 6.0
+          },
+          "root": "df805e88-82ae-4bc2-a954-64412902f737",
+          "state": "completed",
+          "task": {
+            "completion": [],
+            "definition": {
+              "id": "d6083284-44a0-4175-a466-710fd3bdece9",
+              "version": 1
+            },
+            "input": {
+              "rate": 6
+            },
+            "kind": "capability"
+          },
+          "timings": {
+            "device_ms": null,
+            "dispatch_ms": 0,
+            "network_ms": null,
+            "persistence_ms": 0,
+            "queue_ms": 0,
+            "request_bytes": 127,
+            "result_bytes": 12,
+            "round_trip_ms": null,
+            "verification_ms": 0,
+            "worker_ms": 0
+          },
+          "updated_at": 1788682952710
+        },
+        {
+          "authorization": {
+            "source": "observation"
+          },
+          "caller": {
+            "actor": "agent",
+            "operator": false,
+            "session": null
+          },
+          "created_at": 1788682952711,
+          "deadline": 1788682982711,
+          "dispatched": true,
+          "dispatched_at": 1788682952711,
+          "error": null,
+          "evidence": [],
+          "id": "d7e87dc2-5f87-4bd1-ac08-6ece8042166f",
+          "machines": [],
+          "parent": null,
+          "result": {
+            "bubbles": 4.0,
+            "sharpness": 0.02702702702702703
+          },
+          "root": "d7e87dc2-5f87-4bd1-ac08-6ece8042166f",
+          "state": "completed",
+          "task": {
+            "completion": [],
+            "definition": {
+              "id": "325fcf66-36d2-4f6b-9f6a-4ab158096079",
+              "version": 1
+            },
+            "input": {},
+            "kind": "capability"
+          },
+          "timings": {
+            "device_ms": null,
+            "dispatch_ms": 0,
+            "network_ms": null,
+            "persistence_ms": 0,
+            "queue_ms": 0,
+            "request_bytes": 119,
+            "result_bytes": 47,
+            "round_trip_ms": null,
+            "verification_ms": 0,
+            "worker_ms": 0
+          },
+          "updated_at": 1788682952712
+        },
+        {
+          "authorization": {
+            "id": "64999783-6307-4aad-b9dd-cd7b5b48d1a5",
+            "source": "grant"
+          },
+          "caller": {
+            "actor": "agent",
+            "operator": false,
+            "session": null
+          },
+          "created_at": 1788682952713,
+          "deadline": 1788682982713,
+          "dispatched": true,
+          "dispatched_at": 1788682952714,
+          "error": null,
+          "evidence": [],
+          "id": "bf68fae9-9b44-4612-9166-aa2c811b6120",
+          "machines": [
+            "bd7a2b24-5302-49ce-a51d-7cf04a6b6d3a"
+          ],
+          "parent": null,
+          "result": {
+            "rate": 4.0
+          },
+          "root": "bf68fae9-9b44-4612-9166-aa2c811b6120",
+          "state": "completed",
+          "task": {
+            "completion": [],
+            "definition": {
+              "id": "d6083284-44a0-4175-a466-710fd3bdece9",
+              "version": 1
+            },
+            "input": {
+              "rate": 4
+            },
+            "kind": "capability"
+          },
+          "timings": {
+            "device_ms": null,
+            "dispatch_ms": 0,
+            "network_ms": null,
+            "persistence_ms": 0,
+            "queue_ms": 0,
+            "request_bytes": 127,
+            "result_bytes": 12,
+            "round_trip_ms": null,
+            "verification_ms": 0,
+            "worker_ms": 0
+          },
+          "updated_at": 1788682952714
+        },
+        {
+          "authorization": {
+            "source": "observation"
+          },
+          "caller": {
+            "actor": "agent",
+            "operator": false,
+            "session": null
+          },
+          "created_at": 1788682952715,
+          "deadline": 1788682982715,
+          "dispatched": true,
+          "dispatched_at": 1788682952715,
+          "error": null,
+          "evidence": [],
+          "id": "db22a169-45d0-4ded-a04a-bd5618c29e19",
+          "machines": [],
+          "parent": null,
+          "result": {
+            "bubbles": 0.0,
+            "sharpness": 0.02702702702702703
+          },
+          "root": "db22a169-45d0-4ded-a04a-bd5618c29e19",
+          "state": "completed",
+          "task": {
+            "completion": [],
+            "definition": {
+              "id": "325fcf66-36d2-4f6b-9f6a-4ab158096079",
+              "version": 1
+            },
+            "input": {},
+            "kind": "capability"
+          },
+          "timings": {
+            "device_ms": null,
+            "dispatch_ms": 0,
+            "network_ms": null,
+            "persistence_ms": 0,
+            "queue_ms": 0,
+            "request_bytes": 119,
+            "result_bytes": 47,
+            "round_trip_ms": null,
+            "verification_ms": 0,
+            "worker_ms": 0
+          },
+          "updated_at": 1788682952716
+        }
+      ]
+    },
+    {
+      "mode": "routine_cold",
+      "wall_ms": 290.9494580235332,
+      "measurement": {
+        "http_requests": 2,
+        "request_body_bytes": 394,
+        "response_body_bytes": 2124,
+        "context_bytes": 2518,
+        "context_definition": "All measured external SDK JSON request and response bodies",
+        "estimated_tokens_at_four_bytes_per_token": 630,
+        "token_count_status": "estimate; no tokenizer or model provider counts supplied",
+        "actual_model_requests": 0,
+        "model_context_bytes": null,
+        "model_context_status": "unavailable; no model participates in this benchmark",
+        "operation_roots": [
+          "73521fdf-c86f-40bf-8e39-27043ef1df85"
+        ]
+      },
+      "result": {
+        "best": {
+          "bubbles": 0.0,
+          "rate": 4
+        },
+        "final_bubbles": 0.0,
+        "trials": [
+          {
+            "bubbles": 16.0,
+            "rate": 0
+          },
+          {
+            "bubbles": 4.0,
+            "rate": 2
+          },
+          {
+            "bubbles": 0.0,
+            "rate": 4
+          },
+          {
+            "bubbles": 4.0,
+            "rate": 6
+          }
+        ]
+      },
+      "operations": [
+        {
+          "authorization": {
+            "id": "611a28b4-fbda-4518-ac0f-532d4d3141c7",
+            "source": "grant"
+          },
+          "caller": {
+            "actor": "agent",
+            "operator": false,
+            "session": null
+          },
+          "created_at": 1788682952726,
+          "deadline": 1788683042725,
+          "dispatched": true,
+          "dispatched_at": 1788682952749,
+          "error": null,
+          "evidence": [
+            {
+              "artifact": "30c3d7e1-918e-4eb4-9907-d54ef73e3220",
+              "note": "execution output",
+              "source": "kernel"
+            }
+          ],
+          "id": "73521fdf-c86f-40bf-8e39-27043ef1df85",
+          "machines": [
+            "bd7a2b24-5302-49ce-a51d-7cf04a6b6d3a"
+          ],
+          "parent": null,
+          "result": {
+            "best": {
+              "bubbles": 0.0,
+              "rate": 4
+            },
+            "final_bubbles": 0.0,
+            "trials": [
+              {
+                "bubbles": 16.0,
+                "rate": 0
+              },
+              {
+                "bubbles": 4.0,
+                "rate": 2
+              },
+              {
+                "bubbles": 0.0,
+                "rate": 4
+              },
+              {
+                "bubbles": 4.0,
+                "rate": 6
+              }
+            ]
+          },
+          "root": "73521fdf-c86f-40bf-8e39-27043ef1df85",
+          "state": "completed",
+          "task": {
+            "input": {
+              "measure": {
+                "id": "325fcf66-36d2-4f6b-9f6a-4ab158096079",
+                "version": 1
+              },
+              "rate": {
+                "id": "d6083284-44a0-4175-a466-710fd3bdece9",
+                "version": 1
+              },
+              "rates": [
+                0,
+                2,
+                4,
+                6
+              ]
+            },
+            "kind": "routine",
+            "routine": {
+              "id": "7ebfd87a-2420-453d-900a-fd8f0aa058e1",
+              "version": 1
+            },
+            "session": "366ed1ca-4e95-47a6-ba63-2971e2e52a8d"
+          },
+          "timings": {
+            "device_ms": null,
+            "dispatch_ms": 0,
+            "network_ms": null,
+            "persistence_ms": 0,
+            "queue_ms": 1,
+            "request_bytes": 262,
+            "result_bytes": 165,
+            "round_trip_ms": null,
+            "verification_ms": 0,
+            "worker_ms": 21
+          },
+          "updated_at": 1788682953014
+        },
+        {
+          "authorization": {
+            "id": "64999783-6307-4aad-b9dd-cd7b5b48d1a5",
+            "source": "grant"
+          },
+          "caller": {
+            "actor": "agent",
+            "operator": false,
+            "session": "366ed1ca-4e95-47a6-ba63-2971e2e52a8d"
+          },
+          "created_at": 1788682952983,
+          "deadline": 1788682982983,
+          "dispatched": true,
+          "dispatched_at": 1788682952984,
+          "error": null,
+          "evidence": [],
+          "id": "63c4e0e7-0e31-4c8c-988d-d3ac32f60d61",
+          "machines": [
+            "bd7a2b24-5302-49ce-a51d-7cf04a6b6d3a"
+          ],
+          "parent": "73521fdf-c86f-40bf-8e39-27043ef1df85",
+          "result": {
+            "rate": 0.0
+          },
+          "root": "73521fdf-c86f-40bf-8e39-27043ef1df85",
+          "state": "completed",
+          "task": {
+            "completion": [],
+            "definition": {
+              "id": "d6083284-44a0-4175-a466-710fd3bdece9",
+              "version": 1
+            },
+            "input": {
+              "rate": 0
+            },
+            "kind": "capability"
+          },
+          "timings": {
+            "device_ms": null,
+            "dispatch_ms": 0,
+            "network_ms": null,
+            "persistence_ms": 0,
+            "queue_ms": 1,
+            "request_bytes": 127,
+            "result_bytes": 12,
+            "round_trip_ms": null,
+            "verification_ms": 0,
+            "worker_ms": 0
+          },
+          "updated_at": 1788682952985
+        },
+        {
+          "authorization": {
+            "source": "observation"
+          },
+          "caller": {
+            "actor": "agent",
+            "operator": false,
+            "session": "366ed1ca-4e95-47a6-ba63-2971e2e52a8d"
+          },
+          "created_at": 1788682952986,
+          "deadline": 1788682982986,
+          "dispatched": true,
+          "dispatched_at": 1788682952987,
+          "error": null,
+          "evidence": [],
+          "id": "d8cc9fed-3760-4cca-820c-7606b4a70721",
+          "machines": [],
+          "parent": "73521fdf-c86f-40bf-8e39-27043ef1df85",
+          "result": {
+            "bubbles": 16.0,
+            "sharpness": 0.02702702702702703
+          },
+          "root": "73521fdf-c86f-40bf-8e39-27043ef1df85",
+          "state": "completed",
+          "task": {
+            "completion": [],
+            "definition": {
+              "id": "325fcf66-36d2-4f6b-9f6a-4ab158096079",
+              "version": 1
+            },
+            "input": {},
+            "kind": "capability"
+          },
+          "timings": {
+            "device_ms": null,
+            "dispatch_ms": 0,
+            "network_ms": null,
+            "persistence_ms": 0,
+            "queue_ms": 1,
+            "request_bytes": 119,
+            "result_bytes": 48,
+            "round_trip_ms": null,
+            "verification_ms": 0,
+            "worker_ms": 0
+          },
+          "updated_at": 1788682952987
+        },
+        {
+          "authorization": {
+            "id": "64999783-6307-4aad-b9dd-cd7b5b48d1a5",
+            "source": "grant"
+          },
+          "caller": {
+            "actor": "agent",
+            "operator": false,
+            "session": "366ed1ca-4e95-47a6-ba63-2971e2e52a8d"
+          },
+          "created_at": 1788682952989,
+          "deadline": 1788682982988,
+          "dispatched": true,
+          "dispatched_at": 1788682952989,
+          "error": null,
+          "evidence": [],
+          "id": "8429a545-4b21-44d4-8546-128e22217cf2",
+          "machines": [
+            "bd7a2b24-5302-49ce-a51d-7cf04a6b6d3a"
+          ],
+          "parent": "73521fdf-c86f-40bf-8e39-27043ef1df85",
+          "result": {
+            "rate": 2.0
+          },
+          "root": "73521fdf-c86f-40bf-8e39-27043ef1df85",
+          "state": "completed",
+          "task": {
+            "completion": [],
+            "definition": {
+              "id": "d6083284-44a0-4175-a466-710fd3bdece9",
+              "version": 1
+            },
+            "input": {
+              "rate": 2
+            },
+            "kind": "capability"
+          },
+          "timings": {
+            "device_ms": null,
+            "dispatch_ms": 0,
+            "network_ms": null,
+            "persistence_ms": 0,
+            "queue_ms": 0,
+            "request_bytes": 127,
+            "result_bytes": 12,
+            "round_trip_ms": null,
+            "verification_ms": 0,
+            "worker_ms": 0
+          },
+          "updated_at": 1788682952990
+        },
+        {
+          "authorization": {
+            "source": "observation"
+          },
+          "caller": {
+            "actor": "agent",
+            "operator": false,
+            "session": "366ed1ca-4e95-47a6-ba63-2971e2e52a8d"
+          },
+          "created_at": 1788682952991,
+          "deadline": 1788682982991,
+          "dispatched": true,
+          "dispatched_at": 1788682952991,
+          "error": null,
+          "evidence": [],
+          "id": "0f41d864-9e26-4a8d-a924-453e37665466",
+          "machines": [],
+          "parent": "73521fdf-c86f-40bf-8e39-27043ef1df85",
+          "result": {
+            "bubbles": 4.0,
+            "sharpness": 0.02702702702702703
+          },
+          "root": "73521fdf-c86f-40bf-8e39-27043ef1df85",
+          "state": "completed",
+          "task": {
+            "completion": [],
+            "definition": {
+              "id": "325fcf66-36d2-4f6b-9f6a-4ab158096079",
+              "version": 1
+            },
+            "input": {},
+            "kind": "capability"
+          },
+          "timings": {
+            "device_ms": null,
+            "dispatch_ms": 0,
+            "network_ms": null,
+            "persistence_ms": 0,
+            "queue_ms": 0,
+            "request_bytes": 119,
+            "result_bytes": 47,
+            "round_trip_ms": null,
+            "verification_ms": 0,
+            "worker_ms": 0
+          },
+          "updated_at": 1788682952992
+        },
+        {
+          "authorization": {
+            "id": "64999783-6307-4aad-b9dd-cd7b5b48d1a5",
+            "source": "grant"
+          },
+          "caller": {
+            "actor": "agent",
+            "operator": false,
+            "session": "366ed1ca-4e95-47a6-ba63-2971e2e52a8d"
+          },
+          "created_at": 1788682952993,
+          "deadline": 1788682982993,
+          "dispatched": true,
+          "dispatched_at": 1788682952994,
+          "error": null,
+          "evidence": [],
+          "id": "e415989b-760e-4ae8-a15d-95626e62b77f",
+          "machines": [
+            "bd7a2b24-5302-49ce-a51d-7cf04a6b6d3a"
+          ],
+          "parent": "73521fdf-c86f-40bf-8e39-27043ef1df85",
+          "result": {
+            "rate": 4.0
+          },
+          "root": "73521fdf-c86f-40bf-8e39-27043ef1df85",
+          "state": "completed",
+          "task": {
+            "completion": [],
+            "definition": {
+              "id": "d6083284-44a0-4175-a466-710fd3bdece9",
+              "version": 1
+            },
+            "input": {
+              "rate": 4
+            },
+            "kind": "capability"
+          },
+          "timings": {
+            "device_ms": null,
+            "dispatch_ms": 0,
+            "network_ms": null,
+            "persistence_ms": 0,
+            "queue_ms": 0,
+            "request_bytes": 127,
+            "result_bytes": 12,
+            "round_trip_ms": null,
+            "verification_ms": 0,
+            "worker_ms": 0
+          },
+          "updated_at": 1788682952994
+        },
+        {
+          "authorization": {
+            "source": "observation"
+          },
+          "caller": {
+            "actor": "agent",
+            "operator": false,
+            "session": "366ed1ca-4e95-47a6-ba63-2971e2e52a8d"
+          },
+          "created_at": 1788682952995,
+          "deadline": 1788682982995,
+          "dispatched": true,
+          "dispatched_at": 1788682952996,
+          "error": null,
+          "evidence": [],
+          "id": "e0c1d09f-22b7-4479-ac3f-a4fbe5402526",
+          "machines": [],
+          "parent": "73521fdf-c86f-40bf-8e39-27043ef1df85",
+          "result": {
+            "bubbles": 0.0,
+            "sharpness": 0.02702702702702703
+          },
+          "root": "73521fdf-c86f-40bf-8e39-27043ef1df85",
+          "state": "completed",
+          "task": {
+            "completion": [],
+            "definition": {
+              "id": "325fcf66-36d2-4f6b-9f6a-4ab158096079",
+              "version": 1
+            },
+            "input": {},
+            "kind": "capability"
+          },
+          "timings": {
+            "device_ms": null,
+            "dispatch_ms": 0,
+            "network_ms": null,
+            "persistence_ms": 0,
+            "queue_ms": 0,
+            "request_bytes": 119,
+            "result_bytes": 47,
+            "round_trip_ms": null,
+            "verification_ms": 0,
+            "worker_ms": 0
+          },
+          "updated_at": 1788682952996
+        },
+        {
+          "authorization": {
+            "id": "64999783-6307-4aad-b9dd-cd7b5b48d1a5",
+            "source": "grant"
+          },
+          "caller": {
+            "actor": "agent",
+            "operator": false,
+            "session": "366ed1ca-4e95-47a6-ba63-2971e2e52a8d"
+          },
+          "created_at": 1788682952997,
+          "deadline": 1788682982997,
+          "dispatched": true,
+          "dispatched_at": 1788682952998,
+          "error": null,
+          "evidence": [],
+          "id": "76790642-2290-4f33-bc70-15dc24fc4c67",
+          "machines": [
+            "bd7a2b24-5302-49ce-a51d-7cf04a6b6d3a"
+          ],
+          "parent": "73521fdf-c86f-40bf-8e39-27043ef1df85",
+          "result": {
+            "rate": 6.0
+          },
+          "root": "73521fdf-c86f-40bf-8e39-27043ef1df85",
+          "state": "completed",
+          "task": {
+            "completion": [],
+            "definition": {
+              "id": "d6083284-44a0-4175-a466-710fd3bdece9",
+              "version": 1
+            },
+            "input": {
+              "rate": 6
+            },
+            "kind": "capability"
+          },
+          "timings": {
+            "device_ms": null,
+            "dispatch_ms": 0,
+            "network_ms": null,
+            "persistence_ms": 0,
+            "queue_ms": 1,
+            "request_bytes": 127,
+            "result_bytes": 12,
+            "round_trip_ms": null,
+            "verification_ms": 0,
+            "worker_ms": 0
+          },
+          "updated_at": 1788682952998
+        },
+        {
+          "authorization": {
+            "source": "observation"
+          },
+          "caller": {
+            "actor": "agent",
+            "operator": false,
+            "session": "366ed1ca-4e95-47a6-ba63-2971e2e52a8d"
+          },
+          "created_at": 1788682952999,
+          "deadline": 1788682982999,
+          "dispatched": true,
+          "dispatched_at": 1788682953000,
+          "error": null,
+          "evidence": [],
+          "id": "7823df6f-daf8-49ca-9644-270de407f412",
+          "machines": [],
+          "parent": "73521fdf-c86f-40bf-8e39-27043ef1df85",
+          "result": {
+            "bubbles": 4.0,
+            "sharpness": 0.02702702702702703
+          },
+          "root": "73521fdf-c86f-40bf-8e39-27043ef1df85",
+          "state": "completed",
+          "task": {
+            "completion": [],
+            "definition": {
+              "id": "325fcf66-36d2-4f6b-9f6a-4ab158096079",
+              "version": 1
+            },
+            "input": {},
+            "kind": "capability"
+          },
+          "timings": {
+            "device_ms": null,
+            "dispatch_ms": 0,
+            "network_ms": null,
+            "persistence_ms": 0,
+            "queue_ms": 0,
+            "request_bytes": 119,
+            "result_bytes": 47,
+            "round_trip_ms": null,
+            "verification_ms": 0,
+            "worker_ms": 0
+          },
+          "updated_at": 1788682953000
+        },
+        {
+          "authorization": {
+            "id": "64999783-6307-4aad-b9dd-cd7b5b48d1a5",
+            "source": "grant"
+          },
+          "caller": {
+            "actor": "agent",
+            "operator": false,
+            "session": "366ed1ca-4e95-47a6-ba63-2971e2e52a8d"
+          },
+          "created_at": 1788682953001,
+          "deadline": 1788682983001,
+          "dispatched": true,
+          "dispatched_at": 1788682953002,
+          "error": null,
+          "evidence": [],
+          "id": "5129d075-a877-467b-93e1-ed34904bfd19",
+          "machines": [
+            "bd7a2b24-5302-49ce-a51d-7cf04a6b6d3a"
+          ],
+          "parent": "73521fdf-c86f-40bf-8e39-27043ef1df85",
+          "result": {
+            "rate": 4.0
+          },
+          "root": "73521fdf-c86f-40bf-8e39-27043ef1df85",
+          "state": "completed",
+          "task": {
+            "completion": [],
+            "definition": {
+              "id": "d6083284-44a0-4175-a466-710fd3bdece9",
+              "version": 1
+            },
+            "input": {
+              "rate": 4
+            },
+            "kind": "capability"
+          },
+          "timings": {
+            "device_ms": null,
+            "dispatch_ms": 0,
+            "network_ms": null,
+            "persistence_ms": 0,
+            "queue_ms": 1,
+            "request_bytes": 127,
+            "result_bytes": 12,
+            "round_trip_ms": null,
+            "verification_ms": 0,
+            "worker_ms": 0
+          },
+          "updated_at": 1788682953002
+        },
+        {
+          "authorization": {
+            "source": "observation"
+          },
+          "caller": {
+            "actor": "agent",
+            "operator": false,
+            "session": "366ed1ca-4e95-47a6-ba63-2971e2e52a8d"
+          },
+          "created_at": 1788682953004,
+          "deadline": 1788682983003,
+          "dispatched": true,
+          "dispatched_at": 1788682953004,
+          "error": null,
+          "evidence": [],
+          "id": "970abf11-1609-41b1-b2d4-3ad3cd6d67f0",
+          "machines": [],
+          "parent": "73521fdf-c86f-40bf-8e39-27043ef1df85",
+          "result": {
+            "bubbles": 0.0,
+            "sharpness": 0.02702702702702703
+          },
+          "root": "73521fdf-c86f-40bf-8e39-27043ef1df85",
+          "state": "completed",
+          "task": {
+            "completion": [],
+            "definition": {
+              "id": "325fcf66-36d2-4f6b-9f6a-4ab158096079",
+              "version": 1
+            },
+            "input": {},
+            "kind": "capability"
+          },
+          "timings": {
+            "device_ms": null,
+            "dispatch_ms": 0,
+            "network_ms": null,
+            "persistence_ms": 0,
+            "queue_ms": 0,
+            "request_bytes": 119,
+            "result_bytes": 47,
+            "round_trip_ms": null,
+            "verification_ms": 0,
+            "worker_ms": 0
+          },
+          "updated_at": 1788682953005
+        }
+      ]
+    },
+    {
+      "mode": "routine_warm",
+      "wall_ms": 39.168332994449884,
+      "measurement": {
+        "http_requests": 2,
+        "request_body_bytes": 428,
+        "response_body_bytes": 2157,
+        "context_bytes": 2585,
+        "context_definition": "All measured external SDK JSON request and response bodies",
+        "estimated_tokens_at_four_bytes_per_token": 647,
+        "token_count_status": "estimate; no tokenizer or model provider counts supplied",
+        "actual_model_requests": 0,
+        "model_context_bytes": null,
+        "model_context_status": "unavailable; no model participates in this benchmark",
+        "operation_roots": [
+          "17c555b7-f1cb-4dd3-b902-d3c0cfa40a6f"
+        ]
+      },
+      "result": {
+        "best": {
+          "bubbles": 0.0,
+          "rate": 4
+        },
+        "final_bubbles": 0.0,
+        "trials": [
+          {
+            "bubbles": 16.0,
+            "rate": 0
+          },
+          {
+            "bubbles": 4.0,
+            "rate": 2
+          },
+          {
+            "bubbles": 0.0,
+            "rate": 4
+          },
+          {
+            "bubbles": 4.0,
+            "rate": 6
+          }
+        ]
+      },
+      "operations": [
+        {
+          "authorization": {
+            "id": "611a28b4-fbda-4518-ac0f-532d4d3141c7",
+            "source": "grant"
+          },
+          "caller": {
+            "actor": "agent",
+            "operator": false,
+            "session": null
+          },
+          "created_at": 1788682953021,
+          "deadline": 1788683043021,
+          "dispatched": true,
+          "dispatched_at": 1788682953023,
+          "error": null,
+          "evidence": [
+            {
+              "artifact": "b01a8f40-0943-4495-852a-ad29c8d7f567",
+              "note": "execution output",
+              "source": "kernel"
+            }
+          ],
+          "id": "17c555b7-f1cb-4dd3-b902-d3c0cfa40a6f",
+          "machines": [
+            "bd7a2b24-5302-49ce-a51d-7cf04a6b6d3a"
+          ],
+          "parent": null,
+          "result": {
+            "best": {
+              "bubbles": 0.0,
+              "rate": 4
+            },
+            "final_bubbles": 0.0,
+            "trials": [
+              {
+                "bubbles": 16.0,
+                "rate": 0
+              },
+              {
+                "bubbles": 4.0,
+                "rate": 2
+              },
+              {
+                "bubbles": 0.0,
+                "rate": 4
+              },
+              {
+                "bubbles": 4.0,
+                "rate": 6
+              }
+            ]
+          },
+          "root": "17c555b7-f1cb-4dd3-b902-d3c0cfa40a6f",
+          "state": "completed",
+          "task": {
+            "input": {
+              "measure": {
+                "id": "325fcf66-36d2-4f6b-9f6a-4ab158096079",
+                "version": 1
+              },
+              "rate": {
+                "id": "d6083284-44a0-4175-a466-710fd3bdece9",
+                "version": 1
+              },
+              "rates": [
+                0,
+                2,
+                4,
+                6
+              ]
+            },
+            "kind": "routine",
+            "routine": {
+              "id": "7ebfd87a-2420-453d-900a-fd8f0aa058e1",
+              "version": 1
+            },
+            "session": "366ed1ca-4e95-47a6-ba63-2971e2e52a8d"
+          },
+          "timings": {
+            "device_ms": null,
+            "dispatch_ms": 0,
+            "network_ms": null,
+            "persistence_ms": 0,
+            "queue_ms": 1,
+            "request_bytes": 296,
+            "result_bytes": 165,
+            "round_trip_ms": null,
+            "verification_ms": 0,
+            "worker_ms": 0
+          },
+          "updated_at": 1788682953058
+        },
+        {
+          "authorization": {
+            "id": "64999783-6307-4aad-b9dd-cd7b5b48d1a5",
+            "source": "grant"
+          },
+          "caller": {
+            "actor": "agent",
+            "operator": false,
+            "session": "366ed1ca-4e95-47a6-ba63-2971e2e52a8d"
+          },
+          "created_at": 1788682953030,
+          "deadline": 1788682983030,
+          "dispatched": true,
+          "dispatched_at": 1788682953031,
+          "error": null,
+          "evidence": [],
+          "id": "194fa809-f806-4fba-ba26-5fdd2c30dbae",
+          "machines": [
+            "bd7a2b24-5302-49ce-a51d-7cf04a6b6d3a"
+          ],
+          "parent": "17c555b7-f1cb-4dd3-b902-d3c0cfa40a6f",
+          "result": {
+            "rate": 0.0
+          },
+          "root": "17c555b7-f1cb-4dd3-b902-d3c0cfa40a6f",
+          "state": "completed",
+          "task": {
+            "completion": [],
+            "definition": {
+              "id": "d6083284-44a0-4175-a466-710fd3bdece9",
+              "version": 1
+            },
+            "input": {
+              "rate": 0
+            },
+            "kind": "capability"
+          },
+          "timings": {
+            "device_ms": null,
+            "dispatch_ms": 0,
+            "network_ms": null,
+            "persistence_ms": 0,
+            "queue_ms": 1,
+            "request_bytes": 127,
+            "result_bytes": 12,
+            "round_trip_ms": null,
+            "verification_ms": 0,
+            "worker_ms": 0
+          },
+          "updated_at": 1788682953031
+        },
+        {
+          "authorization": {
+            "source": "observation"
+          },
+          "caller": {
+            "actor": "agent",
+            "operator": false,
+            "session": "366ed1ca-4e95-47a6-ba63-2971e2e52a8d"
+          },
+          "created_at": 1788682953032,
+          "deadline": 1788682983032,
+          "dispatched": true,
+          "dispatched_at": 1788682953033,
+          "error": null,
+          "evidence": [],
+          "id": "f745398f-a685-4191-8a65-d46cbfc5966c",
+          "machines": [],
+          "parent": "17c555b7-f1cb-4dd3-b902-d3c0cfa40a6f",
+          "result": {
+            "bubbles": 16.0,
+            "sharpness": 0.02702702702702703
+          },
+          "root": "17c555b7-f1cb-4dd3-b902-d3c0cfa40a6f",
+          "state": "completed",
+          "task": {
+            "completion": [],
+            "definition": {
+              "id": "325fcf66-36d2-4f6b-9f6a-4ab158096079",
+              "version": 1
+            },
+            "input": {},
+            "kind": "capability"
+          },
+          "timings": {
+            "device_ms": null,
+            "dispatch_ms": 0,
+            "network_ms": null,
+            "persistence_ms": 0,
+            "queue_ms": 1,
+            "request_bytes": 119,
+            "result_bytes": 48,
+            "round_trip_ms": null,
+            "verification_ms": 0,
+            "worker_ms": 0
+          },
+          "updated_at": 1788682953033
+        },
+        {
+          "authorization": {
+            "id": "64999783-6307-4aad-b9dd-cd7b5b48d1a5",
+            "source": "grant"
+          },
+          "caller": {
+            "actor": "agent",
+            "operator": false,
+            "session": "366ed1ca-4e95-47a6-ba63-2971e2e52a8d"
+          },
+          "created_at": 1788682953035,
+          "deadline": 1788682983035,
+          "dispatched": true,
+          "dispatched_at": 1788682953036,
+          "error": null,
+          "evidence": [],
+          "id": "7aa704df-c51a-4ff8-8cfa-6e4f8efcef5a",
+          "machines": [
+            "bd7a2b24-5302-49ce-a51d-7cf04a6b6d3a"
+          ],
+          "parent": "17c555b7-f1cb-4dd3-b902-d3c0cfa40a6f",
+          "result": {
+            "rate": 2.0
+          },
+          "root": "17c555b7-f1cb-4dd3-b902-d3c0cfa40a6f",
+          "state": "completed",
+          "task": {
+            "completion": [],
+            "definition": {
+              "id": "d6083284-44a0-4175-a466-710fd3bdece9",
+              "version": 1
+            },
+            "input": {
+              "rate": 2
+            },
+            "kind": "capability"
+          },
+          "timings": {
+            "device_ms": null,
+            "dispatch_ms": 0,
+            "network_ms": null,
+            "persistence_ms": 0,
+            "queue_ms": 1,
+            "request_bytes": 127,
+            "result_bytes": 12,
+            "round_trip_ms": null,
+            "verification_ms": 0,
+            "worker_ms": 0
+          },
+          "updated_at": 1788682953036
+        },
+        {
+          "authorization": {
+            "source": "observation"
+          },
+          "caller": {
+            "actor": "agent",
+            "operator": false,
+            "session": "366ed1ca-4e95-47a6-ba63-2971e2e52a8d"
+          },
+          "created_at": 1788682953037,
+          "deadline": 1788682983037,
+          "dispatched": true,
+          "dispatched_at": 1788682953038,
+          "error": null,
+          "evidence": [],
+          "id": "c4bf272f-fda3-49f2-a855-d6c5137859d7",
+          "machines": [],
+          "parent": "17c555b7-f1cb-4dd3-b902-d3c0cfa40a6f",
+          "result": {
+            "bubbles": 4.0,
+            "sharpness": 0.02702702702702703
+          },
+          "root": "17c555b7-f1cb-4dd3-b902-d3c0cfa40a6f",
+          "state": "completed",
+          "task": {
+            "completion": [],
+            "definition": {
+              "id": "325fcf66-36d2-4f6b-9f6a-4ab158096079",
+              "version": 1
+            },
+            "input": {},
+            "kind": "capability"
+          },
+          "timings": {
+            "device_ms": null,
+            "dispatch_ms": 0,
+            "network_ms": null,
+            "persistence_ms": 0,
+            "queue_ms": 1,
+            "request_bytes": 119,
+            "result_bytes": 47,
+            "round_trip_ms": null,
+            "verification_ms": 0,
+            "worker_ms": 0
+          },
+          "updated_at": 1788682953038
+        },
+        {
+          "authorization": {
+            "id": "64999783-6307-4aad-b9dd-cd7b5b48d1a5",
+            "source": "grant"
+          },
+          "caller": {
+            "actor": "agent",
+            "operator": false,
+            "session": "366ed1ca-4e95-47a6-ba63-2971e2e52a8d"
+          },
+          "created_at": 1788682953039,
+          "deadline": 1788682983039,
+          "dispatched": true,
+          "dispatched_at": 1788682953040,
+          "error": null,
+          "evidence": [],
+          "id": "31ab61e8-7c12-470b-9cb9-69ef00703f8c",
+          "machines": [
+            "bd7a2b24-5302-49ce-a51d-7cf04a6b6d3a"
+          ],
+          "parent": "17c555b7-f1cb-4dd3-b902-d3c0cfa40a6f",
+          "result": {
+            "rate": 4.0
+          },
+          "root": "17c555b7-f1cb-4dd3-b902-d3c0cfa40a6f",
+          "state": "completed",
+          "task": {
+            "completion": [],
+            "definition": {
+              "id": "d6083284-44a0-4175-a466-710fd3bdece9",
+              "version": 1
+            },
+            "input": {
+              "rate": 4
+            },
+            "kind": "capability"
+          },
+          "timings": {
+            "device_ms": null,
+            "dispatch_ms": 0,
+            "network_ms": null,
+            "persistence_ms": 0,
+            "queue_ms": 1,
+            "request_bytes": 127,
+            "result_bytes": 12,
+            "round_trip_ms": null,
+            "verification_ms": 0,
+            "worker_ms": 0
+          },
+          "updated_at": 1788682953040
+        },
+        {
+          "authorization": {
+            "source": "observation"
+          },
+          "caller": {
+            "actor": "agent",
+            "operator": false,
+            "session": "366ed1ca-4e95-47a6-ba63-2971e2e52a8d"
+          },
+          "created_at": 1788682953041,
+          "deadline": 1788682983041,
+          "dispatched": true,
+          "dispatched_at": 1788682953042,
+          "error": null,
+          "evidence": [],
+          "id": "b40a9779-9be0-486c-8cb1-2c58abcad60e",
+          "machines": [],
+          "parent": "17c555b7-f1cb-4dd3-b902-d3c0cfa40a6f",
+          "result": {
+            "bubbles": 0.0,
+            "sharpness": 0.02702702702702703
+          },
+          "root": "17c555b7-f1cb-4dd3-b902-d3c0cfa40a6f",
+          "state": "completed",
+          "task": {
+            "completion": [],
+            "definition": {
+              "id": "325fcf66-36d2-4f6b-9f6a-4ab158096079",
+              "version": 1
+            },
+            "input": {},
+            "kind": "capability"
+          },
+          "timings": {
+            "device_ms": null,
+            "dispatch_ms": 0,
+            "network_ms": null,
+            "persistence_ms": 0,
+            "queue_ms": 1,
+            "request_bytes": 119,
+            "result_bytes": 47,
+            "round_trip_ms": null,
+            "verification_ms": 0,
+            "worker_ms": 0
+          },
+          "updated_at": 1788682953042
+        },
+        {
+          "authorization": {
+            "id": "64999783-6307-4aad-b9dd-cd7b5b48d1a5",
+            "source": "grant"
+          },
+          "caller": {
+            "actor": "agent",
+            "operator": false,
+            "session": "366ed1ca-4e95-47a6-ba63-2971e2e52a8d"
+          },
+          "created_at": 1788682953043,
+          "deadline": 1788682983043,
+          "dispatched": true,
+          "dispatched_at": 1788682953044,
+          "error": null,
+          "evidence": [],
+          "id": "b21c5dc5-8768-43aa-86de-bad3fc11f7ad",
+          "machines": [
+            "bd7a2b24-5302-49ce-a51d-7cf04a6b6d3a"
+          ],
+          "parent": "17c555b7-f1cb-4dd3-b902-d3c0cfa40a6f",
+          "result": {
+            "rate": 6.0
+          },
+          "root": "17c555b7-f1cb-4dd3-b902-d3c0cfa40a6f",
+          "state": "completed",
+          "task": {
+            "completion": [],
+            "definition": {
+              "id": "d6083284-44a0-4175-a466-710fd3bdece9",
+              "version": 1
+            },
+            "input": {
+              "rate": 6
+            },
+            "kind": "capability"
+          },
+          "timings": {
+            "device_ms": null,
+            "dispatch_ms": 0,
+            "network_ms": null,
+            "persistence_ms": 0,
+            "queue_ms": 1,
+            "request_bytes": 127,
+            "result_bytes": 12,
+            "round_trip_ms": null,
+            "verification_ms": 0,
+            "worker_ms": 0
+          },
+          "updated_at": 1788682953044
+        },
+        {
+          "authorization": {
+            "source": "observation"
+          },
+          "caller": {
+            "actor": "agent",
+            "operator": false,
+            "session": "366ed1ca-4e95-47a6-ba63-2971e2e52a8d"
+          },
+          "created_at": 1788682953046,
+          "deadline": 1788682983045,
+          "dispatched": true,
+          "dispatched_at": 1788682953046,
+          "error": null,
+          "evidence": [],
+          "id": "08e760c8-0dd2-4915-ae72-36d0ab8f48e6",
+          "machines": [],
+          "parent": "17c555b7-f1cb-4dd3-b902-d3c0cfa40a6f",
+          "result": {
+            "bubbles": 4.0,
+            "sharpness": 0.02702702702702703
+          },
+          "root": "17c555b7-f1cb-4dd3-b902-d3c0cfa40a6f",
+          "state": "completed",
+          "task": {
+            "completion": [],
+            "definition": {
+              "id": "325fcf66-36d2-4f6b-9f6a-4ab158096079",
+              "version": 1
+            },
+            "input": {},
+            "kind": "capability"
+          },
+          "timings": {
+            "device_ms": null,
+            "dispatch_ms": 0,
+            "network_ms": null,
+            "persistence_ms": 0,
+            "queue_ms": 0,
+            "request_bytes": 119,
+            "result_bytes": 47,
+            "round_trip_ms": null,
+            "verification_ms": 0,
+            "worker_ms": 0
+          },
+          "updated_at": 1788682953046
+        },
+        {
+          "authorization": {
+            "id": "64999783-6307-4aad-b9dd-cd7b5b48d1a5",
+            "source": "grant"
+          },
+          "caller": {
+            "actor": "agent",
+            "operator": false,
+            "session": "366ed1ca-4e95-47a6-ba63-2971e2e52a8d"
+          },
+          "created_at": 1788682953047,
+          "deadline": 1788682983047,
+          "dispatched": true,
+          "dispatched_at": 1788682953048,
+          "error": null,
+          "evidence": [],
+          "id": "d48404ff-fc9d-466c-9944-1ff273f034ac",
+          "machines": [
+            "bd7a2b24-5302-49ce-a51d-7cf04a6b6d3a"
+          ],
+          "parent": "17c555b7-f1cb-4dd3-b902-d3c0cfa40a6f",
+          "result": {
+            "rate": 4.0
+          },
+          "root": "17c555b7-f1cb-4dd3-b902-d3c0cfa40a6f",
+          "state": "completed",
+          "task": {
+            "completion": [],
+            "definition": {
+              "id": "d6083284-44a0-4175-a466-710fd3bdece9",
+              "version": 1
+            },
+            "input": {
+              "rate": 4
+            },
+            "kind": "capability"
+          },
+          "timings": {
+            "device_ms": null,
+            "dispatch_ms": 0,
+            "network_ms": null,
+            "persistence_ms": 0,
+            "queue_ms": 1,
+            "request_bytes": 127,
+            "result_bytes": 12,
+            "round_trip_ms": null,
+            "verification_ms": 0,
+            "worker_ms": 0
+          },
+          "updated_at": 1788682953048
+        },
+        {
+          "authorization": {
+            "source": "observation"
+          },
+          "caller": {
+            "actor": "agent",
+            "operator": false,
+            "session": "366ed1ca-4e95-47a6-ba63-2971e2e52a8d"
+          },
+          "created_at": 1788682953049,
+          "deadline": 1788682983049,
+          "dispatched": true,
+          "dispatched_at": 1788682953050,
+          "error": null,
+          "evidence": [],
+          "id": "dcdf89d2-2887-4ecd-bbd7-12905787ebfb",
+          "machines": [],
+          "parent": "17c555b7-f1cb-4dd3-b902-d3c0cfa40a6f",
+          "result": {
+            "bubbles": 0.0,
+            "sharpness": 0.02702702702702703
+          },
+          "root": "17c555b7-f1cb-4dd3-b902-d3c0cfa40a6f",
+          "state": "completed",
+          "task": {
+            "completion": [],
+            "definition": {
+              "id": "325fcf66-36d2-4f6b-9f6a-4ab158096079",
+              "version": 1
+            },
+            "input": {},
+            "kind": "capability"
+          },
+          "timings": {
+            "device_ms": null,
+            "dispatch_ms": 0,
+            "network_ms": null,
+            "persistence_ms": 0,
+            "queue_ms": 1,
+            "request_bytes": 119,
+            "result_bytes": 47,
+            "round_trip_ms": null,
+            "verification_ms": 0,
+            "worker_ms": 0
+          },
+          "updated_at": 1788682953050
+        }
+      ]
+    }
+  ]
+}

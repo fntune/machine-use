@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "verification_class": "physical",
+  "declaration": {
+    "schema_version": 1,
+    "scenario": "pc_recovery",
+    "verification_class": "physical",
+    "status": "not_run",
+    "declared_at_ms": null,
+    "operator": null,
+    "controller": {
+      "host": null,
+      "os": "Linux",
+      "architecture": "aarch64"
+    },
+    "hardware": {
+      "pc": null,
+      "pikvm": null,
+      "power_wiring": null,
+      "installation_media_connection": null
+    },
+    "machines": [],
+    "disk": {
+      "stable_identifier": null,
+      "capacity_bytes": null,
+      "partition_requirements": null,
+      "disk_change_authorization_operation": null
+    },
+    "installation_media": {
+      "windows": {
+        "artifact": null,
+        "sha256": null
+      },
+      "linux": {
+        "artifact": null,
+        "sha256": null
+      }
+    },
+    "server_access": {
+      "description": null,
+      "verification_procedure": null
+    },
+    "required_checks": [
+      "diagnostics",
+      "reproduction",
+      "os_access_lost",
+      "recovery_controls",
+      "installation_media_boot",
+      "disk_change_authorization",
+      "windows_boot",
+      "linux_boot",
+      "server_access",
+      "controller_access",
+      "evidence_retrieval"
+    ],
+    "notes": "The calling agent supplies diagnostic and installation procedures. This is a declaration, not an installer. Record explicit disk-change authorization before any disk changes."
+  },
+  "declaration_sha256": "eb6a4a1d0d0974047d3c7e620c1417922357ae2e0eb4270e1ec7a3c17b7a1297",
+  "recorded_at_ms": 1788682902518,
+  "verification_scope": "Operator-attested physical evidence and controller-record completeness",
+  "tool_behavior": "This collector does not execute, repeat, or authorize machine actions",
+  "status": "not_run",
+  "errors": [
+    "No physical results supplied"
+  ]
+}

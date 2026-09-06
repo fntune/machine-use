@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "verification_class": "physical",
+  "started_at_ms": null,
+  "finished_at_ms": null,
+  "attested_by": null,
+  "measurements": {},
+  "checks": [],
+  "check_example": {
+    "id": "tracking",
+    "passed": false,
+    "operations": [],
+    "artifacts": [],
+    "note": "Use a real check identifier. Include operation and artifact identifiers from the physical run."
+  },
+  "measurement_examples": {
+    "tracking_duration_s": 300,
+    "max_error": 0.5,
+    "max_observation_age_ms": 80,
+    "error_unit": "mm"
+  }
+}
