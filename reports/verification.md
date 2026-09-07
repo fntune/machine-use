@@ -199,6 +199,7 @@ The temporary demo controllers are stopped. The demonstration sessions are close
 | --- | --- |
 | Linux software gates in a local container | Passed on 2026-09-06 in the fifth run. The Python suite failed once before that and the cause is unresolved; see the unresolved failure section. |
 | Linux software CI (GitHub Actions) | Configured; not run in this session |
+| macOS software CI | Not configured, on purpose. Those runners cost more, so the macOS gates run locally and appear in the tables above. |
 | Windows software CI | Configured; not run in this session |
 | Physical Linux ARM64 controller on the Pi | Not run |
 | Five-minute physical camera and motion acceptance | [Not run](physical-camera-motion.json) |

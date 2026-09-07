@@ -10,7 +10,7 @@ Keep three evidence classes separate:
 | Simulated | Known laboratory objectives, deterministic faults, images, calibration, tracking routines, and measured controller execution on the simulator. | Physical camera tracking, stopping hardware, or a PC installation. |
 | Physical | Recorded runs on the supplied camera/motion rig and independent Pi/PC setup. | Behavior on equipment that was not tested. |
 
-**Physical acceptance is NOT RUN.** Do not convert simulator tests, a five-minute simulator run, or the presence of PiKVM/SSH connectors into physical acceptance. The controller's portable CI covers Linux, macOS, and Windows. Physical reference acceptance additionally requires Linux ARM64 on the Pi.
+**Physical acceptance is NOT RUN.** Do not convert simulator tests, a five-minute simulator run, or the presence of PiKVM/SSH connectors into physical acceptance. The controller's portable CI covers Linux and Windows, and the macOS gates run locally. Physical reference acceptance additionally requires Linux ARM64 on the Pi.
 
 ## Software gates
 
@@ -29,7 +29,7 @@ uv run pytest tests examples/acceptance --junitxml=reports/software-tests.xml
 
 On Linux machines without browser system libraries, use `uv run playwright install --with-deps chromium`. The tests create temporary controller configurations and start actual subprocesses. They use a real private Jupyter Server and Python MCP example. The browser test executes the generated view's JavaScript in Chromium. No hardware or external credentials are needed.
 
-The [CI workflow](../.github/workflows/verify.yml) runs the same gates on three operating systems with no hardware skip gates. A local macOS pass does not prove the Linux or Windows jobs passed. Record the commit, command, platform, time, and result for each completed gate. Keep compiler or environment failures distinct from product behavior failures.
+The [CI workflow](../.github/workflows/verify.yml) runs the same gates on Linux and Windows with no hardware skip gates. macOS is not in the matrix, because those runners cost more; run the macOS gates locally and record them. A local macOS pass does not prove the Linux or Windows jobs passed. Record the commit, command, platform, time, and result for each completed gate. Keep compiler or environment failures distinct from product behavior failures.
 
 ### Linux container
 
