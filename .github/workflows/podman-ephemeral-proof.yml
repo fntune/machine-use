@@ -1,0 +1,31 @@
+name: podman-ephemeral-proof
+on:
+  workflow_dispatch:
+jobs:
+  prove:
+    runs-on: [self-hosted, Linux, X64]
+    steps:
+      - name: Prove isolation and cache mount
+        run: |
+          set -eux
+          echo "=== identity ==="
+          hostname; id; uname -a
+          echo "=== container markers ==="
+          (test -f /run/.containerenv && echo HAS_CONTAINERENV=yes) || echo HAS_CONTAINERENV=no
+          (test -f /.dockerenv && echo HAS_DOCKERENV=yes) || echo HAS_DOCKERENV=no
+          cat /run/.containerenv 2>/dev/null || true
+          echo "=== os ==="
+          cat /etc/os-release | head -5
+          echo "=== ci-cache ==="
+          echo "CI_CACHE_ROOT=${CI_CACHE_ROOT:-}"
+          ls -la "${CI_CACHE_ROOT:-/missing}" | head -15
+          touch "${CI_CACHE_ROOT}/generic/podman-proof-$(date +%s).txt"
+          echo "=== host home should NOT be writable mounts ==="
+          ls /home/runner/projects 2>&1 | head -5 || true
+          (touch /home/runner/projects/PODMAN_PROOF_SHOULD_FAIL 2>&1) || echo "projects_write_blocked_or_missing=ok"
+          (touch /home/runner/other/PODMAN_PROOF_SHOULD_FAIL 2>&1) || echo "other_write_blocked_or_missing=ok"
+          echo "=== apt litter test inside container only ==="
+          apt-get update -qq
+          apt-get install -y -qq cowsay >/dev/null
+          command -v cowsay
+          echo PROOF_OK
