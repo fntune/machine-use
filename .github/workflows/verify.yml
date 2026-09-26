@@ -16,7 +16,8 @@ jobs:
         # macOS runners cost more than the other two, so the macOS gates run
         # locally instead. reports/verification.md records each local run.
         os: [ubuntu-latest, windows-latest]
-    runs-on: ${{ matrix.os }}
+    # Linux via org var CI_RUNS_ON (fallback ubuntu-latest); Windows unchanged.
+    runs-on: ${{ matrix.os == 'windows-latest' && matrix.os || fromJSON(vars.CI_RUNS_ON || '["ubuntu-latest"]') }}
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
