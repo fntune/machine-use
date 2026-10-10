@@ -64,7 +64,12 @@ def test_live_view_reconnects_and_requests_both_cancellation_and_stop(
                     continued = True
                     break
                 time.sleep(0.1)
-            assert continued, "The routine must produce another frame while its view is closed"
+            if not continued:
+                stalled = agent.request("operation", id=operation["id"])
+                raise AssertionError(
+                    "The routine must produce another frame while its view is closed: "
+                    f"{stalled['state']}, {stalled['error']}, {events}"
+                )
             assert agent.request("operation", id=operation["id"])["state"] == "running"
 
             page = context.new_page()

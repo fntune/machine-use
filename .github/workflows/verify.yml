@@ -2,7 +2,9 @@ name: Portable controller verification
 
 on:
   push:
+    branches: [main]
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -16,8 +18,9 @@ jobs:
         # macOS runners cost more than the other two, so the macOS gates run
         # locally instead. reports/verification.md records each local run.
         os: [ubuntu-latest, windows-latest]
-    # Linux via org var CI_RUNS_ON (fallback ubuntu-latest); Windows unchanged.
-    runs-on: ${{ matrix.os == 'windows-latest' && matrix.os || fromJSON(vars.CI_RUNS_ON || '["ubuntu-latest"]') }}
+    # Windows is GitHub-hosted. Linux follows the repo variable CI_RUNS_ON and,
+    # on the fntune pool, asks for the browser-test work type.
+    runs-on: ${{ matrix.os == 'windows-latest' && matrix.os || fromJSON(contains(fromJSON(vars.CI_RUNS_ON || '[]'), 'fntune-ci') && '["self-hosted","fntune-browser-test"]' || vars.CI_RUNS_ON || '["ubuntu-latest"]') }}
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
