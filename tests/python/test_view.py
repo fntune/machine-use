@@ -43,8 +43,11 @@ def test_live_view_reconnects_and_requests_both_cancellation_and_stop(
             page.goto(ticket.json()["url"])
             expect(page.locator("#status")).to_contain_text(operation["id"])
             expect(page.locator("#metrics")).to_contain_text("error_before_mm", timeout=30000)
+            # The view's CSP forbids eval. Playwright polls a string expression with eval, but not a
+            # function, so an expression fails whenever the image is still loading.
             page.wait_for_function(
-                "document.querySelector('#image').complete && document.querySelector('#image').naturalWidth > 0"
+                "() => document.querySelector('#image').complete"
+                " && document.querySelector('#image').naturalWidth > 0"
             )
             first = json.loads(page.locator("#metrics").inner_text())
             assert first["artifact"] and first["frame"] and first["calibration"]
