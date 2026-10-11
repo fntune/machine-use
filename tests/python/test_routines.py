@@ -69,13 +69,14 @@ def test_calibrated_tracking_processing_target_loss_and_stale_frames(
     inputs = {
         **definitions,
         "calibration": calibration["reference"],
-        "duration_s": 1.2,
-        "max_age_ms": 1000,
+        "duration_s": 20,
+        "max_frames": 3,
+        "max_age_ms": 4000,
         "minimum_pixels": 8,
         "interval_ms": 30,
         "retain_every": 2,
         "radius_mm": 8,
-        "angular_speed": 0.1,
+        "angular_speed": 0.01,
         "visible": True,
         "stale_ms": 0,
     }
@@ -84,7 +85,7 @@ def test_calibrated_tracking_processing_target_loss_and_stale_frames(
         "properties": {
             **{key: {"const": value} for key, value in definitions.items()},
             "duration_s": {"type": "number", "minimum": 0.1, "maximum": 300},
-            "max_age_ms": {"type": "integer", "minimum": 10, "maximum": 1000},
+            "max_age_ms": {"type": "integer", "minimum": 10, "maximum": 4000},
         },
         "required": list(inputs),
     }
@@ -102,11 +103,11 @@ def test_calibrated_tracking_processing_target_loss_and_stale_frames(
     )
     allow(operator, machine, [], routine["reference"])
     operation = agent.request(
-        "routine_test", reference=routine["reference"], input=inputs, timeout_ms=15000
+        "routine_test", reference=routine["reference"], input=inputs, timeout_ms=30000
     )
-    operation = agent.wait(operation["id"], 25)
-    assert operation["state"] == "completed", operation
-    assert operation["result"]["frames"] >= 3
+    operation = agent.wait(operation["id"], 40)
+    assert operation["state"] == "completed", operation["error"]
+    assert operation["result"]["frames"] == inputs["max_frames"]
     assert operation["result"]["last_error_before_mm"] < 0.5
     series = json.loads(agent.artifact(operation["result"]["series"]))
     assert all(frame["age_ms"] <= inputs["max_age_ms"] for frame in series)

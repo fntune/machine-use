@@ -12,9 +12,10 @@ def run(mu: Client, inputs: dict[str, Json]) -> dict[str, Json]:
     calibration = mu.request("calibration_get", reference=inputs["calibration"])
     frames = []
     deadline = time.monotonic() + inputs["duration_s"]
+    limit = inputs.get("max_frames")
     iterations = 0
     started = time.monotonic()
-    while time.monotonic() < deadline:
+    while time.monotonic() < deadline and (limit is None or iterations < limit):
         if "scene" in inputs:
             elapsed = time.monotonic() - started
             angle = elapsed * inputs["angular_speed"]
