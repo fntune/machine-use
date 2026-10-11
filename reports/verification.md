@@ -164,6 +164,31 @@ run, and the runs above did not retain them. Until then, a Linux container run o
 can fail without a change to the product, and a single passing run does not prove the failure is
 gone.
 
+### Cause, identified on 2026-10-11
+
+The stall is a lost wake-up in ipykernel 7.0 to 7.3,
+[ipython/ipykernel#1554](https://github.com/ipython/ipykernel/issues/1554). The kernel reads shell
+requests through a `ZMQStream` but sent each shell reply with a raw send on the same ROUTER socket.
+That send consumes the socket's edge-triggered read signal, so a request that arrives during it stays
+unread until another connection reaches the kernel. ipykernel 7.4.0 sends replies through the stream
+([#1529](https://github.com/ipython/ipykernel/pull/1529)). The `execution` extra now requires it.
+
+The controller opens a new kernel websocket for each execution. Jupyter Server checks every new
+websocket with a `kernel_info_request` on a temporary shell channel and on the control channel, and
+closes the shell channel as soon as the control reply arrives. The kernel's shell reply then goes to
+a closed peer while the controller's `execute_request` arrives. Processor contention makes that
+ordering common. The request never runs. At the deadline the controller interrupts an idle kernel,
+and the operation ends `unknown` with `kernel did not settle after interruption`. An unresolved
+routine keeps machine write ownership, so the next routine fails with `machine write ownership` at
+its own deadline. The 23:13 failure fits this: the nested test's child stalled for its 10 second
+deadline plus the 3 second interrupt grace, and the experiment test then waited out its 20 second
+deadline for ownership.
+
+A script that opens one websocket per `execute_request` against a private Jupyter Server, without the
+controller, lost 12 of 70 requests with ipykernel 7.3.0 under processor load on macOS and none of 60
+with 7.4.0. The kernel's debug log showed each lost request run only when the next websocket
+connected.
+
 ## Linux container history
 
 This list covers how the container harness itself reached a passing state on 2026-09-06. It
@@ -197,7 +222,7 @@ The temporary demo controllers are stopped. The demonstration sessions are close
 
 | Requirement | Status |
 | --- | --- |
-| Linux software gates in a local container | Passed on 2026-09-06 in the fifth run. The Python suite failed once before that and the cause is unresolved; see the unresolved failure section. |
+| Linux software gates in a local container | Passed on 2026-09-06 in the fifth run. The Python suite failed once before that. The cause, an ipykernel defect fixed in 7.4.0, is described in the unresolved failure section. |
 | Linux software CI (GitHub Actions) | Configured; not run in this session |
 | macOS software CI | Not configured, on purpose. Those runners cost more, so the macOS gates run locally and appear in the tables above. |
 | Windows software CI | Configured; not run in this session |
