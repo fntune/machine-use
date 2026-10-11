@@ -30,6 +30,8 @@ use crate::{
 
 type Tickets = Arc<Mutex<BTreeMap<String, (String, Id, u64)>>>;
 
+const BODY_LIMIT: usize = 32 * 1024 * 1024;
+
 #[derive(Clone)]
 pub struct App {
     pub controller: Controller,
@@ -78,7 +80,7 @@ impl App {
         let controller = self.controller.clone();
         let mut config = StreamableHttpServerConfig::default()
             .with_cancellation_token(shutdown)
-            .with_max_request_body_bytes(32 * 1024 * 1024)
+            .with_max_request_body_bytes(BODY_LIMIT)
             .with_allowed_origins([self.origin.clone()]);
         if let Ok(url) = reqwest::Url::parse(&self.origin)
             && let Some(host) = url.host_str()
@@ -106,7 +108,7 @@ impl App {
             .route_layer(middleware::from_fn_with_state(self.clone(), authenticate));
         protected
             .route("/views/{id}/enter", get(enter))
-            .layer(axum::extract::DefaultBodyLimit::max(32 * 1024 * 1024))
+            .layer(axum::extract::DefaultBodyLimit::max(BODY_LIMIT))
             .with_state(self)
     }
 
@@ -221,7 +223,12 @@ async fn authenticate(State(app): State<App>, mut request: Request, next: Next) 
             request.extensions_mut().insert(access);
             next.run(request).await
         }
-        Err(error) => ApiError(error).into_response(),
+        Err(error) => {
+            // Closing a connection with unread request bytes resets it, and Windows then
+            // discards this response before the client reads it.
+            let _ = axum::body::to_bytes(request.into_body(), BODY_LIMIT).await;
+            ApiError(error).into_response()
+        }
     }
 }
 

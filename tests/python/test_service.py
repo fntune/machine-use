@@ -1,8 +1,10 @@
 import json
+import socket
 import subprocess
 import uuid
 
 import httpx
+import pytest
 from conftest import allow
 from machine_use.client import Client
 
@@ -32,6 +34,25 @@ def test_http_cli_mcp_auth_and_disconnected_clients(controller: dict[str, object
         result = reconnected.wait(operation["id"])
         assert result["state"] == "completed"
         assert reconnected.request("events", operation=result["id"], since=0, limit=100)
+
+
+def test_rejected_request_is_answered_after_its_body_is_read(
+    controller: dict[str, object],
+) -> None:
+    url = httpx.URL(str(controller["url"]))
+    body = json.dumps({"method": "machines", "params": {}}).encode()
+    head = (
+        f"POST /api HTTP/1.1\r\nHost: {url.netloc.decode()}\r\n"
+        f"Content-Type: application/json\r\nContent-Length: {len(body)}\r\n\r\n"
+    )
+    with socket.create_connection((url.host, url.port)) as connection:
+        connection.sendall(head.encode())
+        connection.settimeout(0.5)
+        with pytest.raises(TimeoutError):
+            connection.recv(1)
+        connection.sendall(body)
+        connection.settimeout(15)
+        assert connection.recv(65536).startswith(b"HTTP/1.1 403")
 
 
 def test_upstream_connector_uses_the_same_validation_and_policy(
