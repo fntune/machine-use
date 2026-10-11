@@ -272,11 +272,25 @@ impl Controller {
         watches.insert(
             id,
             tokio::spawn(async move {
-                if let Err(error) = connector
+                let Err(error) = connector
                     .watch(machine, watch_controller.observations().clone(), cancel)
                     .await
-                    && let Err(storage_error) =
-                        watch_controller.unavailable(id, error.to_string()).await
+                else {
+                    return;
+                };
+                // Leave the registry before the failure becomes visible, so a refresh that sees
+                // it restarts the stream. The catalog lock keeps a refresh from interleaving.
+                let _catalog = watch_controller.inner.catalog.lock().await;
+                let mut watches = watch_controller.inner.watches.lock().await;
+                if watches
+                    .get(&id)
+                    .is_some_and(|watch| watch.id() == tokio::task::id())
+                {
+                    watches.remove(&id);
+                }
+                drop(watches);
+                if let Err(storage_error) =
+                    watch_controller.unavailable(id, error.to_string()).await
                 {
                     tracing::error!(%storage_error, "cannot record connection failure");
                 }

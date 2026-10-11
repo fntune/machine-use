@@ -1457,22 +1457,41 @@ impl Connector for RestartingWatch {
     }
 }
 
+/// Keeps a failed watcher's task alive after its connection is already reported unavailable.
+struct SlowFailureReport;
+#[async_trait::async_trait]
+impl Hook for SlowFailureReport {
+    async fn connection(&self, connection: &Connection) -> mu_core::error::Result<()> {
+        if !connection.available {
+            tokio::time::sleep(Duration::from_millis(500)).await;
+        }
+        Ok(())
+    }
+}
+
 #[tokio::test]
 async fn rediscovery_restarts_failed_observation_streams_without_duplicate_watchers()
 -> anyhow::Result<()> {
-    let fixture = Fixture::new(8).await?;
+    let directory = tempfile::tempdir()?;
+    let controller = Controller::open(
+        directory.path(),
+        None,
+        vec![Arc::new(SlowFailureReport)],
+        8,
+        3,
+    )
+    .await?;
+    let machine = controller.machine("watch restart".into(), None).await?;
     let connector = Arc::new(RestartingWatch {
         simulator: Simulator::new(),
         starts: 0.into(),
     });
-    let connection = fixture
-        .controller
-        .attach(fixture.machine, Id::new_v4(), connector.clone())
+    let connection = controller
+        .attach(machine.id, Id::new_v4(), connector.clone())
         .await?;
     tokio::time::timeout(WAIT_BOUND, async {
         loop {
-            if !fixture
-                .controller
+            if !controller
                 .store()
                 .get::<Connection>(&connection.id.to_string())
                 .await?
@@ -1485,15 +1504,15 @@ async fn rediscovery_restarts_failed_observation_streams_without_duplicate_watch
         Ok::<_, Error>(())
     })
     .await??;
-    fixture.controller.refresh(connection.id).await?;
+    controller.refresh(connection.id).await?;
     tokio::time::timeout(WAIT_BOUND, async {
         while connector.starts.load(Ordering::SeqCst) != 2 {
             tokio::task::yield_now().await;
         }
     })
     .await?;
-    fixture.controller.refresh(connection.id).await?;
-    fixture.controller.refresh(connection.id).await?;
+    controller.refresh(connection.id).await?;
+    controller.refresh(connection.id).await?;
     assert_eq!(connector.starts.load(Ordering::SeqCst), 2);
     Ok(())
 }
