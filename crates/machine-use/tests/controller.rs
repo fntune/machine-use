@@ -633,6 +633,8 @@ async fn completion_requires_new_observations_and_retains_the_condition_and_evid
     )
     .await?;
     let condition = condition(fixture.machine, "ready", json!(true));
+    // Verification waits out this deadline, which first has to cover the durable writes that
+    // precede dispatch. Those took more than 100 ms on a Windows runner.
     let operation = fixture
         .controller
         .submit(
@@ -642,7 +644,7 @@ async fn completion_requires_new_observations_and_retains_the_condition_and_evid
                 input: json!({}),
                 completion: vec![condition.clone()],
             },
-            100,
+            2000,
         )
         .await?;
     let acknowledged = fixture.controller.wait(operation.id, WAIT_BOUND_MS).await?;
