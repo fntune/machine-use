@@ -11,7 +11,9 @@ from pathlib import Path
 from machine_use.client import Client, Json
 
 
-def setup(agent: Client, machine: str, duration: float) -> tuple[dict[str, Json], dict[str, Json]]:
+def setup(
+    agent: Client, machine: str, duration: float, max_age_ms: int = 1000
+) -> tuple[dict[str, Json], dict[str, Json]]:
     """Save a versioned tracking routine and its explicit calibration."""
     connections = agent.request("connections")
     attached = [connection for connection in connections if connection["machine"] == machine]
@@ -46,7 +48,7 @@ def setup(agent: Client, machine: str, duration: float) -> tuple[dict[str, Json]
         **controls,
         "calibration": calibration["reference"],
         "duration_s": duration,
-        "max_age_ms": 1000,
+        "max_age_ms": max_age_ms,
         "minimum_pixels": 8,
         "interval_ms": 100,
         "retain_every": 5,

@@ -7,6 +7,11 @@ from conftest import allow
 from machine_use.client import Client
 from playwright.sync_api import Error, expect, sync_playwright
 
+# The routine stops on any frame older than this limit. Here Chromium shares the runner with it, and
+# on a Windows runner a frame that usually takes under 100 ms took 1206 ms and ended the routine.
+# Stale frames are covered in test_routines; this limit matches the 10 s the test allows per frame.
+VIEW_MAX_AGE_MS = 10000
+
 
 def test_live_view_reconnects_and_requests_both_cancellation_and_stop(
     controller: dict[str, object],
@@ -16,7 +21,7 @@ def test_live_view_reconnects_and_requests_both_cancellation_and_stop(
     assert isinstance(operator, Client)
     machine = str(controller["machine"])
     helpers = runpy.run_path(str(Path(__file__).resolve().parents[2] / "examples/run_lab.py"))
-    routine, inputs = helpers["setup"](agent, machine, 90)
+    routine, inputs = helpers["setup"](agent, machine, 90, VIEW_MAX_AGE_MS)
     allow(operator, machine, [], routine["reference"], routine["input_schema"])
     allow(operator, machine, [inputs["stop"]])
     operation = agent.request(
