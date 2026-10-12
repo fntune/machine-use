@@ -13,14 +13,15 @@ jobs:
   software:
     name: Rust, Python, MCP, and browser (${{ matrix.os }})
     strategy:
-      fail-fast: false
       matrix:
-        # macOS runners cost more than the other two, so the macOS gates run
-        # locally instead. reports/verification.md records each local run.
-        os: [ubuntu-latest, windows-latest]
-    # Windows is GitHub-hosted. Linux follows the repo variable CI_RUNS_ON and,
-    # on the fntune pool, asks for the browser-test work type.
-    runs-on: ${{ matrix.os == 'windows-latest' && matrix.os || fromJSON(contains(fromJSON(vars.CI_RUNS_ON || '[]'), 'fntune-ci') && '["self-hosted","fntune-browser-test"]' || vars.CI_RUNS_ON || '["ubuntu-latest"]') }}
+        # macOS and Windows runners cost more, so neither is in CI. The macOS
+        # gates run locally, and reports/verification.md records each run.
+        # The one entry keeps the job name, which the fntune pool keys its
+        # learned job sizing on.
+        os: [ubuntu-latest]
+    # Follows the repo variable CI_RUNS_ON and, on the fntune pool, asks for the
+    # browser-test work type.
+    runs-on: ${{ fromJSON(contains(fromJSON(vars.CI_RUNS_ON || '[]'), 'fntune-ci') && '["self-hosted","fntune-browser-test"]' || vars.CI_RUNS_ON || '["ubuntu-latest"]') }}
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
@@ -29,7 +30,6 @@ jobs:
           components: rustfmt, clippy
       - uses: Swatinem/rust-cache@v2
       - name: Install the BlueZ build dependency
-        if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y libdbus-1-dev pkg-config
       - uses: astral-sh/setup-uv@v6
         with:
@@ -43,11 +43,7 @@ jobs:
       - run: uv sync --locked --all-extras
       - run: uv run ruff check python tests examples
       - name: Install browser and Linux libraries
-        if: runner.os == 'Linux'
         run: uv run playwright install --with-deps chromium
-      - name: Install browser
-        if: runner.os != 'Linux'
-        run: uv run playwright install chromium
       - run: uv run pytest tests examples/acceptance --junitxml=reports/software-tests.xml
       - name: Retain software test report
         if: always()

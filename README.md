@@ -108,6 +108,6 @@ uv run ruff check python tests examples
 uv run pytest tests examples/acceptance
 ```
 
-The software tests start actual controllers, private Python kernels, and an upstream MCP connector. CI runs these gates on Linux and Windows. The macOS gates run locally, because macOS runners cost more. A CI workflow is a configuration, not evidence that those remote jobs have passed.
+The software tests start actual controllers, private Python kernels, and an upstream MCP connector. CI runs these gates on Linux only. macOS and Windows runners cost more, so neither is in CI; the macOS gates run locally, and nothing currently verifies Windows. A CI workflow is a configuration, not evidence that those remote jobs have passed.
 
 The existing TypeScript starter apps and packages remain in the repository. They are separate from the headless Rust controller and are not required to use it. A bundled agent, maintained installer, appliance image, general-purpose dashboard, and additional execution languages are outside this release.
