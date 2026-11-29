@@ -145,12 +145,9 @@ Not in this release: a bundled agent, an installer, an appliance image, a genera
 ## Development
 
 ```sh
-cargo fmt --all --check
-cargo clippy --workspace --all-targets -- -D warnings
-cargo test --workspace
-cargo build --workspace
-uv run ruff check python tests examples
-uv run pytest tests examples/acceptance
+uv sync --locked --all-extras
+uv run --locked playwright install chromium
+bash verification/verify.sh
 ```
 
 The tests start real controllers, private Python kernels and an upstream MCP connector. CI runs them on Linux. The macOS gates run locally, and Windows is not verified yet.

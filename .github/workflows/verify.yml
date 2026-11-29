@@ -36,19 +36,15 @@ jobs:
           version: "0.11.21"
           python-version: "3.13"
           enable-cache: true
-      - run: cargo fmt --all --check
-      - run: cargo clippy --locked --workspace --all-targets -- -D warnings
-      - run: cargo test --locked --workspace
-      - run: cargo build --locked --workspace
       - run: uv sync --locked --all-extras
-      - run: uv run ruff check python tests examples
       - name: Install browser and Linux libraries
-        run: uv run playwright install --with-deps chromium
-      - run: uv run pytest tests examples/acceptance --junitxml=reports/software-tests.xml
+        run: uv run --locked playwright install --with-deps chromium
+      - name: Run the software gate
+        run: bash verification/verify.sh "$RUNNER_TEMP/software-tests.xml"
       - name: Retain software test report
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: software-${{ matrix.os }}
-          path: reports/software-tests.xml
+          path: ${{ runner.temp }}/software-tests.xml
           if-no-files-found: warn

@@ -17,17 +17,14 @@ Keep three evidence classes separate:
 From the repository root:
 
 ```sh
-uv sync --all-extras
-cargo fmt --all --check
-cargo clippy --workspace --all-targets -- -D warnings
-cargo test --workspace
-cargo build --workspace
-uv run ruff check python tests examples
-uv run playwright install chromium
-uv run pytest tests examples/acceptance --junitxml=reports/software-tests.xml
+uv sync --locked --all-extras
+uv run --locked playwright install chromium
+bash verification/verify.sh
 ```
 
-On Linux machines without browser system libraries, use `uv run playwright install --with-deps chromium`. The tests create temporary controller configurations and start actual subprocesses. They use a real private Jupyter Server and Python MCP example. The browser test executes the generated view's JavaScript in Chromium. No hardware or external credentials are needed.
+The [software gate script](../verification/verify.sh) runs Rust formatting, Clippy, tests and a build, followed by Ruff lint and format checks and the Python suites. Pass a path as the only argument to write a JUnit report, for example `bash verification/verify.sh reports/software-tests.xml`.
+
+On Linux machines without browser system libraries, use `uv run --locked playwright install --with-deps chromium`. The tests create temporary controller configurations and start actual subprocesses. They use a real private Jupyter Server and Python MCP example. The browser test executes the generated view's JavaScript in Chromium. No hardware or external credentials are needed.
 
 The [CI workflow](../.github/workflows/verify.yml) runs the same gates on Linux with no hardware skip gates. macOS and Windows are not in CI, because those runners cost more; run the macOS gates locally and record them. Windows has no CI job, so a Windows result needs its own recorded run. A local macOS pass does not prove the Linux job passed. Record the commit, command, platform, time, and result for each completed gate. Keep compiler or environment failures distinct from product behavior failures.
 
@@ -40,7 +37,7 @@ docker build -f verification/linux/Dockerfile -t machine-use-verification:linux 
 docker run --rm -v "$PWD/reports:/reports" machine-use-verification:linux
 ```
 
-The container writes `reports/linux-software-tests.xml`. It runs the gates as an unprivileged user, because Jupyter Server exits with status 1 when it runs as root, and the execution backend starts a private Jupyter Server from the daemon under test. `.dockerignore` keeps `target/`, `.venv/`, the private state directories, and the TypeScript starter out of the build context.
+The container writes `reports/linux-software-tests.xml`. It runs the gates as an unprivileged user, because Jupyter Server exits with status 1 when it runs as root, and the execution backend starts a private Jupyter Server from the daemon under test. `.dockerignore` keeps `target/`, `.venv/`, private state directories, and old reports out of the build context.
 
 ## Simulator benchmark
 

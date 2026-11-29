@@ -16,7 +16,7 @@ You need Rust 1.92 (pinned in `rust-toolchain.toml`), and for the Python SDK, ro
 git clone https://github.com/fntune/machine-use
 cd machine-use
 cargo build --workspace
-uv sync --all-extras
+uv sync --locked --all-extras
 ```
 
 ## Run the checks
@@ -24,12 +24,8 @@ uv sync --all-extras
 CI runs these on Linux, and a pull request needs all of them to pass:
 
 ```sh
-cargo fmt --all --check
-cargo clippy --locked --workspace --all-targets -- -D warnings
-cargo test --locked --workspace
-uv run ruff check python tests examples
-uv run playwright install chromium
-uv run pytest tests examples/acceptance
+uv run --locked playwright install chromium
+bash verification/verify.sh
 ```
 
 The tests start real controllers, private Python kernels and an upstream MCP connector, so they take a few minutes.
