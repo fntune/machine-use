@@ -7,6 +7,9 @@ edition = "2024"
 rust-version = "1.92"
 license = "MIT"
 version = "0.1.0"
+authors = ["fntune <hello@fntune.com>"]
+repository = "https://github.com/fntune/machine-use"
+homepage = "https://github.com/fntune/machine-use"
 
 [workspace.dependencies]
 anyhow = "1"
