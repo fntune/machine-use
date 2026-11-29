@@ -22,7 +22,14 @@ uv run --locked playwright install chromium
 bash verification/verify.sh
 ```
 
-The [software gate script](../verification/verify.sh) runs Rust formatting, Clippy, tests and a build, followed by Ruff lint and format checks and the Python suites. Pass a path as the only argument to write a JUnit report, for example `bash verification/verify.sh reports/software-tests.xml`.
+The [software gate script](../verification/verify.sh) runs Rust formatting, Clippy, tests and a build, followed by Ruff lint and format checks and the Python suites. Use the script's exit code to judge the run. To collect JUnit, pass a fresh path:
+
+```sh
+report_dir=$(mktemp -d) &&
+  bash verification/verify.sh "$report_dir/software-tests.xml"
+```
+
+If an earlier check fails, pytest does not run and no JUnit report is written. The checked-in XML files under `reports/` are historical evidence, not results of the current run.
 
 On Linux machines without browser system libraries, use `uv run --locked playwright install --with-deps chromium`. The tests create temporary controller configurations and start actual subprocesses. They use a real private Jupyter Server and Python MCP example. The browser test executes the generated view's JavaScript in Chromium. No hardware or external credentials are needed.
 
@@ -37,7 +44,7 @@ docker build -f verification/linux/Dockerfile -t machine-use-verification:linux 
 docker run --rm -v "$PWD/reports:/reports" machine-use-verification:linux
 ```
 
-The container writes `reports/linux-software-tests.xml`. It runs the gates as an unprivileged user, because Jupyter Server exits with status 1 when it runs as root, and the execution backend starts a private Jupyter Server from the daemon under test. `.dockerignore` keeps `target/`, `.venv/`, private state directories, and old reports out of the build context.
+With that mount, the container writes `reports/linux-software-tests.xml`. To keep the archived result untouched, mount a fresh host directory at `/reports` instead. The mounted directory must be writable by the unprivileged container user. The gates run as that user because Jupyter Server exits with status 1 when it runs as root, and the execution backend starts a private Jupyter Server from the daemon under test. `.dockerignore` keeps `target/`, `.venv/`, private state directories, and old reports out of the build context.
 
 ## Simulator benchmark
 
