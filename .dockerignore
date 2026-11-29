@@ -3,11 +3,6 @@
 .git/
 target/
 .venv/
-node_modules/
-.turbo/
-.next/
 .machine-use/
 .machine-use-*/
 reports/
-apps/
-packages/
