@@ -36,7 +36,7 @@ The tests start real controllers, private Python kernels and an upstream MCP con
 
 ## Rules for changes
 
-- **Every capability declares its effect.** A new connector or definition must classify each operation as `observe`, `actuate`, `destructive` or `unknown`. When in doubt, use the stricter class.
+- **Every capability declares its effect.** A new connector or definition must classify each operation as `observe`, `configure`, `actuate`, `destructive` or `unknown`. When in doubt, use the stricter class.
 - **Never count the simulator as hardware.** Simulator results and physical results are separate evidence classes. See [docs/verification.md](docs/verification.md). A change that claims hardware support needs a physical run recorded in `reports/`.
 - **Keep tokens out of output.** No token in logs, operation records, artifacts or generated views.
 - **Docs move with the code.** Update the README or the page under `docs/` that describes the behavior you changed.

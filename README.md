@@ -1,31 +1,63 @@
 # Machine-use
 
-> Let AI agents operate real machines, safely. One controller for boards, PCs, SSH hosts and Bluetooth devices, with approvals and a durable record of every action.
+**Let your agent operate real machines, with every write waiting for your approval.**
 
-Agents are good at deciding what to do. They are a bad place to keep the rules about what a machine may do. Machine-use puts a controller between the two: your existing agent finds machines, reads what each one can do, and asks the controller to act. The controller checks the request, holds anything risky for an operator to approve, runs it, and keeps the evidence.
+Give an agent an SSH shell or a raw device MCP server and it gets every command, with no limits and no record. Machine-use puts a controller in between: your agent sees what a PC, board or Bluetooth device can do. Observations run at once, writes wait for you, and every action lands in a durable record with its evidence.
 
-It works with any agent that speaks MCP, and with a Python SDK and a CLI for everything else. The controller runs on its own, apart from both the agent and the machine, so a small board only has to speak its connector's protocol.
+[Quick start](#quick-start) · [How it works](#how-it-works) · [Docs](docs/usage.md) · [Verification report](reports/verification.md)
+
+[![CI](https://github.com/fntune/machine-use/actions/workflows/verify.yml/badge.svg)](https://github.com/fntune/machine-use/actions/workflows/verify.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Rust 1.92](https://img.shields.io/badge/rust-1.92-orange.svg)](rust-toolchain.toml)
 
 ![The live view of a running operation: a camera frame from the simulated laboratory, the latest observation record, and the operation's progress events](reports/live-view.png)
 
-*A simulated tracking run in its authenticated live view, recorded in [the verification report](reports/verification.md). This is the simulator, not hardware; see [Release status](#release-status).*
+*A simulated tracking run in its live view: the camera frame and its red target on the left, the operation's progress events on the right. This is the built-in simulator, not hardware; the run completed 59 tracking frames in 8.1 seconds ([verification report](reports/verification.md)).*
+
+## Quick start
+
+The built-in simulated lab needs no hardware. You need Rust 1.92, which `rust-toolchain.toml` pins. On Debian or Ubuntu, first install the D-Bus headers that the Bluetooth connector links against: `sudo apt-get install libdbus-1-dev pkg-config`.
 
 ```sh
-cargo run -- init     # a simulator config, ready to go
-cargo run -- serve    # start the controller
-cargo run -- list     # from another terminal: see the machines
+git clone https://github.com/fntune/machine-use && cd machine-use
+cargo build --workspace              # the controller, CLI and MCP bridge in one binary
+./target/debug/machine-use init      # writes machine-use.toml with one simulated lab
+./target/debug/machine-use serve     # starts the controller on 127.0.0.1:7331
 ```
+
+**Verify**, from a second terminal: `./target/debug/machine-use list` prints one machine named `simulated-lab`.
+
+Now hand it to your agent. For Claude Code, from the repository root:
+
+```sh
+claude mcp add machine-use -- "$PWD/target/debug/machine-use" --config "$PWD/machine-use.toml" mcp
+```
+
+Ask it to take a snapshot of the simulated lab, then to move the stage to x 20, y 10. The snapshot runs at once. The move comes back as `pending_approval`, and nothing moves until you release it:
+
+```sh
+./target/debug/machine-use inspect     # every capability, with its effect class and limits
+echo '{"method":"approvals","params":{}}' | ./target/debug/machine-use call -   # pending ones show "approved": null
+./target/debug/machine-use approve OPERATION_ID --reason "Inside the workspace"  # dispatch that one operation
+./target/debug/machine-use audit       # every event so far, as JSONL
+```
+
+Other MCP clients, the HTTP endpoint and Python execution are in [configuration and use](docs/usage.md).
 
 ## Why machine-use
 
-- **Approvals where they matter.** Every capability declares its effect: observe, actuate, destructive, or unknown. Reads run straight away. Writes without a grant wait as `pending_approval` until an operator approves that exact operation, and an unknown effect is denied until someone classifies it.
-- **Hard limits.** Absolute limits are JSON Schema constraints that approvals cannot exceed.
-- **Evidence, not just logs.** Operations, observations, images and artifacts land in durable SQLite records and files, keyed by stable operation ids, so you can show what an agent did and what the machine reported.
-- **Bring your own agent.** The MCP interface is four small tools (search, describe, call, image), so an agent pulls only the schemas it needs. The SDK and CLI call the same service.
-- **Machines keep their identity.** A logical machine keeps its id across connections and OS reinstalls. Losing one connection, such as SSH during a reinstall, does not remove another, such as PiKVM.
-- **Repeatable routines.** Agents save tested Python routines with typed inputs, preconditions and completion checks, then run them again with no model in the loop.
+- **Approvals where they matter.** Every capability declares its effect: `observe`, `configure`, `actuate`, `destructive` or `unknown`. Reads run straight away. Writes without a grant wait as `pending_approval` until an operator approves that exact operation. An unknown effect is denied until someone classifies it.
+- **Hard limits.** Absolute limits are JSON Schema ranges and connector checks that an approval cannot exceed. The simulator rejects any move outside its 100 mm workspace, approved or not.
+- **Evidence, not just logs.** Operations, observations, images and artifacts land in SQLite records and files, keyed by stable operation ids. You can show what an agent did and what the machine reported.
+- **Small agent surface.** The MCP interface is four tools (search, describe, call, image), so an agent pulls only the schemas it needs.
+- **Machines keep their identity.** A logical machine keeps its id across connections and OS reinstalls. Losing SSH during a reinstall does not drop the PiKVM connection to the same PC.
+- **Repeatable routines.** An agent can save a tested Python routine with typed inputs, preconditions and completion checks, then run it again with no model in the loop.
 
-## What it connects to
+## Works with
+
+**Agents:** any MCP client, over the stdio bridge (`machine-use mcp`) or the authenticated HTTP `/mcp` endpoint. Scripts use the [Python SDK](docs/usage.md#python-sdk), the [Rust SDK](docs/usage.md#rust-sdk) or the CLI.
+
+**Machines:**
 
 | Connector | Use it for |
 | --- | --- |
@@ -35,127 +67,41 @@ cargo run -- list     # from another terminal: see the machines
 | Bluetooth Low Energy | Any peripheral. Capabilities come from its GATT table, with no config entry per characteristic |
 | Upstream MCP | An existing MCP service or program, put behind the same approvals, limits and evidence |
 
-Connectors can also be written in another language. See [extensions](docs/extensions.md).
+Example configs: [simulator](examples/simulator.toml), [PC over PiKVM and SSH](examples/pc.toml), [BLE peripheral](examples/ble.toml), [upstream MCP service](examples/upstream.toml). Connectors can also be written in another language; see [extensions](docs/extensions.md).
 
-## Quick start
+## How it works
 
-You need Rust 1.92, which `rust-toolchain.toml` pins. On Linux, the Bluetooth connector also needs the D-Bus headers: `sudo apt-get install libdbus-1-dev pkg-config` on Debian or Ubuntu.
+The controller is one long-running process, separate from both the agent and the machine. An agent discovers capability definitions and submits an operation. The controller validates the input against the schema and limits, checks for a grant or holds the operation for approval, takes write ownership of the machine, dispatches through the connector, and records progress and outcome. If the agent disconnects, its operations keep running, and it can pick one up again by its id.
 
-```sh
-git clone https://github.com/fntune/machine-use
-cd machine-use
-cargo build --workspace
-cargo run -- init
-cargo run -- serve
+```text
+agent ──MCP──▶ machine-use controller ──connector──▶ PiKVM · SSH · BLE · upstream MCP · simulator
+               validate · approve · own · dispatch · record
+                         │
+                   SQLite + artifact files
 ```
 
-Leave the controller running and, from another terminal:
+A small board only has to speak its connector's protocol. The [runtime contract](docs/runtime.md) covers operation states, grants, ownership and stop semantics.
 
-```sh
-cargo run -- list             # logical machines
-cargo run -- inspect          # their capability definitions
-cargo run -- schema invoke    # the exact JSON Schema for a method
-```
+## Benchmark
 
-`init` writes a configuration with one simulated machine. State lives under `.machine-use`, including private `agent.token` and `operator.token` files. Keep those tokens out of prompts and generated views.
+On the simulator, the same ten managed operations took **20 HTTP requests and 17,646 bytes** of JSON as individual SDK calls, and **2 requests and 2,518 bytes** as one saved routine. The routine was slower on this local fixture: 291 ms with a new kernel and 39 ms with a reused one, against 22 ms for individual calls. No model took part, so these are request and byte counts, not measured tokens. Recorded on macOS ARM64 on 2026-09-06; see the [method and rerun command](docs/verification.md#simulator-benchmark) and the [raw results](reports/benchmark.json).
 
-### Add Python execution
+## Status and limits
 
-Routines run in a private Jupyter kernel, which needs Python 3.12 or later:
+Machine-use is at **0.1 and verified on the simulator only**. The Rust, Python, MCP, CLI, kernel and browser tests passed on macOS and in a Linux container, recorded in [the verification report](reports/verification.md). CI runs the same checks on Linux. Windows is not verified. There is no tagged release yet; the release workflow builds a Linux x86_64 binary when a version is tagged.
 
-```sh
-uv sync --all-extras
-```
+- **No physical acceptance yet.** The camera and motion run and the PC recovery demonstration stay NOT RUN until the equipment is available. Simulator results are never counted as hardware results. [Verification](docs/verification.md) explains the evidence classes.
+- **Python execution is not a sandbox.** It is off until you configure it. Once on, code sent to it is not held for approval and runs with the OS account's own permissions. Policy governs managed operations, not what that code reaches directly, so enable it only for trusted operators and agents.
+- **Stops need help from the device.** An SSH process exit or a dropped Bluetooth link does not prove motion stopped. A stop that must survive a controller failure belongs in the device or a local controller.
+- **Not in this release:** a bundled agent, an installer, an appliance image, a general-purpose dashboard, and execution languages other than Python.
 
-Then add this table to `machine-use.toml` and restart the controller:
+## Privacy and safety
 
-```toml
-[jupyter]
-python = "/absolute/path/to/machine-use/.venv/bin/python"
-sdk_path = "/absolute/path/to/machine-use/python"
-kernel = "python3"
-```
+The controller listens on loopback by default and talks only to the machines you configure. It sends no telemetry. State lives under `.machine-use`, including private `agent.token` and `operator.token` files. The agent token cannot approve anything, and neither token belongs in a prompt or a generated view. To reach a controller remotely, put it on a private network or behind an authenticated TLS endpoint; machine-use does not set either up.
 
-On Windows, point `python` at `.venv/Scripts/python.exe`. `python3` here is the Jupyter kernel name. Use absolute paths so the controller does not depend on the shell it was started from.
+## Contributing
 
-## Connect an agent
-
-Point any MCP client at the stdio bridge:
-
-```json
-{
-  "command": "/absolute/path/to/machine-use/target/debug/machine-use",
-  "args": ["--config", "/absolute/path/to/machine-use/machine-use.toml", "mcp"]
-}
-```
-
-Start the controller first. The bridge reads the agent token and connects to it, and closing the bridge leaves the controller running. Clients that speak MCP over HTTP can use the authenticated `/mcp` endpoint instead, with the bearer token kept in their own credential settings.
-
-The agent sees four tools: `machine_use_search`, `machine_use_describe`, `machine_use_call` and `machine_use_image`. Set `expose_capabilities = true` to also list one tool per capability. Each tool carries MCP hints for its behavior, but hints are advice to the client. The controller is what enforces authorization.
-
-## Use the SDK or CLI
-
-```python
-from pathlib import Path
-
-from machine_use.client import Client
-
-token = Path(".machine-use/agent.token").read_text(encoding="utf-8")
-with Client("http://127.0.0.1:7331", token) as mu:
-    machines = mu.request("machines")
-    machine = machines[0]["id"]
-    state = mu.find(machine, "state")
-    result = mu.call(state, {})
-```
-
-When a write is held for approval, an operator resumes the same operation:
-
-```sh
-cargo run -- approve OPERATION_ID --reason "The declared motion is authorized"
-```
-
-`machine-use call request.json` submits any typed request. The full CLI and the Rust SDK are in [usage](docs/usage.md).
-
-## Routines, visual feedback and views
-
-The simulator examples cover image processing, target tracking, coordinated motion and gripping, and measured parameter adjustment.
-
-- [Laboratory routine](examples/routines/laboratory.py)
-- [Visual tracking routine](examples/routines/track.py)
-- [Generated view bundle](examples/view/index.html)
-- Example configs for a [PC over PiKVM and SSH](examples/pc.toml), a [BLE peripheral](examples/ble.toml) and an [upstream MCP service](examples/upstream.toml)
-
-Python execution runs with the OS account's own permissions. Policy governs managed operations, not what code can reach directly on the OS or network, so give the execution interface only to trusted operators and agents.
-
-## Release status
-
-Machine-use is at 0.1. The software gates (Rust, Python, MCP, CLI, kernels and a browser test against live local services) and the simulator runs pass, and are recorded in [the verification report](reports/verification.md).
-
-**Physical acceptance has not been run.** The camera and motion run and the PC recovery and dual-boot demonstration stay NOT RUN until compatible equipment, limits, credentials, media and disks are available. Simulator results are never counted as hardware results. [Verification](docs/verification.md) explains the three evidence classes and what each one proves.
-
-Not in this release: a bundled agent, an installer, an appliance image, a general-purpose dashboard, and execution languages other than Python.
-
-## Documentation
-
-- [Configuration and use](docs/usage.md)
-- [Runtime, authorization and failure contract](docs/runtime.md)
-- [Extensions and other-language connectors](docs/extensions.md)
-- [Verification and release acceptance](docs/verification.md)
-
-## Development
-
-```sh
-cargo fmt --all --check
-cargo clippy --workspace --all-targets -- -D warnings
-cargo test --workspace
-cargo build --workspace
-uv run ruff check python tests examples
-uv run pytest tests examples/acceptance
-```
-
-The tests start real controllers, private Python kernels and an upstream MCP connector. CI runs them on Linux. The macOS gates run locally, and Windows is not verified yet.
-
-See [CONTRIBUTING.md](CONTRIBUTING.md) for how to propose a change, and [SECURITY.md](SECURITY.md) to report a vulnerability.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for setup and the checks CI runs, and [SECURITY.md](SECURITY.md) to report a vulnerability privately.
 
 ## License
 
