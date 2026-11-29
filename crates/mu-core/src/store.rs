@@ -295,10 +295,7 @@ impl Store {
         let mut claims = BTreeMap::new();
         let mut actions = BTreeMap::new();
         for operation in operations {
-            if !matches!(
-                operation.state,
-                State::Unknown | State::Acknowledged | State::Paused
-            ) {
+            if !operation.state.needs_reconciliation() {
                 continue;
             }
             let root = roots
