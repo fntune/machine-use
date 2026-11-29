@@ -3,10 +3,8 @@ use std::{
     path::{Path, PathBuf},
     time::Duration,
 };
-use tokio::io::{AsyncReadExt, AsyncWriteExt};
 
 use serde_json::Value;
-use sha2::{Digest, Sha256};
 use sqlx::{
     Row, SqlitePool,
     sqlite::{SqliteConnectOptions, SqliteJournalMode, SqlitePoolOptions},
@@ -17,7 +15,9 @@ use crate::{
     model::*,
 };
 
-pub const INLINE_ARTIFACT_LIMIT: usize = 16 * 1024 * 1024;
+mod artifacts;
+
+pub use artifacts::INLINE_ARTIFACT_LIMIT;
 
 #[derive(Clone)]
 pub struct Store {
@@ -346,178 +346,4 @@ impl Store {
         transaction.commit().await?;
         Ok(())
     }
-
-    pub async fn artifact(
-        &self,
-        bytes: &[u8],
-        mime: String,
-        operation: Option<Id>,
-        derived_from: Vec<Id>,
-        metadata: Value,
-    ) -> Result<Artifact> {
-        self.validate_artifact(&mime, operation, &derived_from)
-            .await?;
-        let sha256 = format!("{:x}", Sha256::digest(bytes));
-        let temporary = self.artifacts.join(format!("{}.tmp", Id::new_v4()));
-        let mut file = tokio::fs::File::create(&temporary).await?;
-        file.write_all(bytes).await?;
-        file.sync_all().await?;
-        drop(file);
-        self.retain_artifact(
-            &temporary,
-            sha256,
-            bytes.len(),
-            mime,
-            operation,
-            derived_from,
-            metadata,
-        )
-        .await
-    }
-
-    pub async fn artifact_file(
-        &self,
-        source: &Path,
-        mime: String,
-        operation: Option<Id>,
-        derived_from: Vec<Id>,
-        metadata: Value,
-    ) -> Result<Artifact> {
-        self.validate_artifact(&mime, operation, &derived_from)
-            .await?;
-        let temporary = self.artifacts.join(format!("{}.tmp", Id::new_v4()));
-        let mut input = tokio::fs::File::open(source).await?;
-        let mut output = tokio::fs::File::create(&temporary).await?;
-        let mut digest = Sha256::new();
-        let mut size = 0usize;
-        let mut buffer = vec![0; 65536];
-        loop {
-            let count = input.read(&mut buffer).await?;
-            if count == 0 {
-                break;
-            }
-            digest.update(&buffer[..count]);
-            output.write_all(&buffer[..count]).await?;
-            size = size.checked_add(count).ok_or_else(|| {
-                Error::Invalid("artifact size exceeds the host address space".into())
-            })?;
-        }
-        output.sync_all().await?;
-        drop(output);
-        self.retain_artifact(
-            &temporary,
-            format!("{:x}", digest.finalize()),
-            size,
-            mime,
-            operation,
-            derived_from,
-            metadata,
-        )
-        .await
-    }
-
-    async fn validate_artifact(
-        &self,
-        mime: &str,
-        operation: Option<Id>,
-        derived_from: &[Id],
-    ) -> Result<()> {
-        if mime.len() > 255 || !mime.contains('/') || mime.chars().any(char::is_control) {
-            return Err(Error::Invalid("artifact requires a valid MIME type".into()));
-        }
-        if let Some(operation) = operation {
-            self.get::<Operation>(&operation.to_string()).await?;
-        }
-        for source in derived_from {
-            self.get::<Artifact>(&source.to_string()).await?;
-        }
-        Ok(())
-    }
-
-    #[allow(clippy::too_many_arguments)]
-    async fn retain_artifact(
-        &self,
-        temporary: &Path,
-        sha256: String,
-        size: usize,
-        mime: String,
-        operation: Option<Id>,
-        derived_from: Vec<Id>,
-        metadata: Value,
-    ) -> Result<Artifact> {
-        match tokio::fs::hard_link(&temporary, self.artifacts.join(&sha256)).await {
-            Ok(()) => {}
-            Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => {}
-            Err(error) => {
-                tokio::fs::remove_file(&temporary).await?;
-                return Err(error.into());
-            }
-        }
-        tokio::fs::remove_file(&temporary).await?;
-        let artifact = Artifact {
-            id: Id::new_v4(),
-            sha256,
-            mime,
-            size,
-            operation,
-            derived_from,
-            metadata,
-        };
-        self.insert(&artifact).await?;
-        Ok(artifact)
-    }
-
-    pub async fn artifact_path(&self, id: Id) -> Result<(Artifact, PathBuf)> {
-        let artifact = self.get::<Artifact>(&id.to_string()).await?;
-        validate_digest(&artifact)?;
-        let path = self.artifacts.join(&artifact.sha256);
-        let mut file = tokio::fs::File::open(&path).await?;
-        let mut digest = Sha256::new();
-        let mut buffer = vec![0; 65536];
-        let mut size = 0usize;
-        loop {
-            let count = file.read(&mut buffer).await?;
-            if count == 0 {
-                break;
-            }
-            digest.update(&buffer[..count]);
-            size = size.checked_add(count).ok_or_else(|| {
-                Error::Invalid("artifact size exceeds the host address space".into())
-            })?;
-        }
-        if size != artifact.size || format!("{:x}", digest.finalize()) != artifact.sha256 {
-            return Err(Error::Invalid("artifact size or digest mismatch".into()));
-        }
-        Ok((artifact, path))
-    }
-
-    pub async fn artifact_bytes(&self, id: Id) -> Result<(Artifact, Vec<u8>)> {
-        let artifact = self.get::<Artifact>(&id.to_string()).await?;
-        validate_digest(&artifact)?;
-        if artifact.size > INLINE_ARTIFACT_LIMIT {
-            return Err(Error::Invalid(
-                "artifact exceeds the inline limit; use the authenticated artifact stream".into(),
-            ));
-        }
-        let mut bytes = Vec::with_capacity(artifact.size);
-        tokio::fs::File::open(self.artifacts.join(&artifact.sha256))
-            .await?
-            .take(INLINE_ARTIFACT_LIMIT as u64 + 1)
-            .read_to_end(&mut bytes)
-            .await?;
-        if bytes.len() != artifact.size
-            || format!("{:x}", Sha256::digest(&bytes)) != artifact.sha256
-        {
-            return Err(Error::Invalid("artifact size or digest mismatch".into()));
-        }
-        Ok((artifact, bytes))
-    }
-}
-
-fn validate_digest(artifact: &Artifact) -> Result<()> {
-    if artifact.sha256.len() != 64 || !artifact.sha256.bytes().all(|byte| byte.is_ascii_hexdigit())
-    {
-        return Err(Error::Invalid("artifact digest is invalid".into()));
-    }
-    Ok(())
 }
