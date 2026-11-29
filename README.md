@@ -6,6 +6,10 @@ Agents are good at deciding what to do. They are a bad place to keep the rules a
 
 It works with any agent that speaks MCP, and with a Python SDK and a CLI for everything else. The controller runs on its own, apart from both the agent and the machine, so a small board only has to speak its connector's protocol.
 
+![The live view of a running operation: a camera frame from the simulated laboratory, the latest observation record, and the operation's progress events](reports/live-view.png)
+
+*A simulated tracking run in its authenticated live view, recorded in [the verification report](reports/verification.md). This is the simulator, not hardware; see [Release status](#release-status).*
+
 ```sh
 cargo run -- init     # a simulator config, ready to go
 cargo run -- serve    # start the controller
@@ -151,7 +155,7 @@ uv run pytest tests examples/acceptance
 
 The tests start real controllers, private Python kernels and an upstream MCP connector. CI runs them on Linux. The macOS gates run locally, and Windows is not verified yet.
 
-The TypeScript apps and packages under `apps/` and `packages/` are separate from the controller and not needed to use it.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for how to propose a change, and [SECURITY.md](SECURITY.md) to report a vulnerability.
 
 ## License
 

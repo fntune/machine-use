@@ -1,0 +1,45 @@
+name: Bug report
+description: Something in the controller, a connector, the SDK or the CLI doesn't work as documented.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: dropdown
+    id: connector
+    attributes:
+      label: Connector
+      options: [Simulator, PiKVM, SSH, Bluetooth Low Energy, Upstream MCP, Not connector-specific]
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce
+      description: The commands or requests you ran. Remove tokens, hostnames and credentials.
+      render: sh
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version or commit
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: Operating system
+      placeholder: e.g. Ubuntu 24.04, macOS 15
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or operation record
+      description: The relevant stderr output or operation record, with tokens removed.
+      render: text
