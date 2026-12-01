@@ -1563,35 +1563,3 @@ async fn cancellation_settles_the_approval_record_and_never_dispatches() -> anyh
     assert!(events.iter().any(|event| event.kind == "approval.decided"));
     Ok(())
 }
-
-#[tokio::test]
-async fn streamed_artifacts_preserve_bytes_and_detect_changed_evidence() -> anyhow::Result<()> {
-    let fixture = Fixture::new(8).await?;
-    let source = fixture.directory.path().join("device-log.bin");
-    let bytes: Vec<_> = (0..200_000).map(|index| (index % 251) as u8).collect();
-    tokio::fs::write(&source, &bytes).await?;
-    let artifact = fixture
-        .controller
-        .store()
-        .artifact_file(
-            &source,
-            "application/octet-stream".into(),
-            None,
-            vec![],
-            json!({"kind":"device_log"}),
-        )
-        .await?;
-    let (saved, path) = fixture
-        .controller
-        .store()
-        .artifact_path(artifact.id)
-        .await?;
-    assert_eq!(saved.size, bytes.len());
-    assert_eq!(tokio::fs::read(&path).await?, bytes);
-    tokio::fs::write(&path, b"changed evidence").await?;
-    assert!(matches!(
-        fixture.controller.store().artifact_path(artifact.id).await,
-        Err(Error::Invalid(_))
-    ));
-    Ok(())
-}

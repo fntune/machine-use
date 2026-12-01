@@ -5,6 +5,7 @@ use mu_core::{
     controller::Controller,
     error::{Error, Result},
     model::*,
+    store::INLINE_ARTIFACT_LIMIT,
 };
 use rmcp::{
     ErrorData, ServerHandler,
@@ -190,10 +191,11 @@ impl Server {
         ) {
             return Err(Error::Invalid("artifact is not a supported image".into()));
         }
-        if artifact.size > 16 * 1024 * 1024 {
-            return Err(Error::Invalid(
-                "image exceeds 16 MiB; save a derived image at a lower resolution".into(),
-            ));
+        if artifact.size > INLINE_ARTIFACT_LIMIT {
+            return Err(Error::Invalid(format!(
+                "image exceeds {} MiB; save a derived image at a lower resolution",
+                INLINE_ARTIFACT_LIMIT / (1024 * 1024),
+            )));
         }
         let data = self
             .controller
