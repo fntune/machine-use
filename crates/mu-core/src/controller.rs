@@ -127,13 +127,13 @@ impl Controller {
         // determine whether a dispatched child still prevents conflicting writes.
         let unresolved_roots: BTreeSet<_> = operations
             .iter()
-            .filter(|operation| unresolved(&operation.state) && operation.dispatched)
+            .filter(|operation| !operation.state.resolved() && operation.dispatched)
             .map(|operation| operation.root)
             .collect();
         for operation in &mut operations {
             if operation.id == operation.root
                 && unresolved_roots.contains(&operation.id)
-                && !unresolved(&operation.state)
+                && operation.state.resolved()
             {
                 operation.state = State::Paused;
                 operation.error =
@@ -1351,18 +1351,13 @@ impl Controller {
             .map(serde_json::to_vec)
             .transpose()?
             .map_or(0, |bytes| bytes.len());
-        if operation.root == operation.id
-            && matches!(
-                operation.state,
-                State::Completed | State::Failed | State::Cancelled
-            )
-        {
+        if operation.root == operation.id && operation.state.resolved() {
             let unresolved = self
                 .store()
                 .family(operation.id)
                 .await?
                 .into_iter()
-                .any(|child| child.id != operation.id && unresolved(&child.state));
+                .any(|child| child.id != operation.id && !child.state.resolved());
             if unresolved {
                 operation.state = State::Paused;
                 operation.error = Some("a child operation requires reconciliation".into());
@@ -1372,10 +1367,7 @@ impl Controller {
         self.store().operation(&operation, "outcome").await?;
         operation.timings.persistence_ms += persisted.elapsed().as_millis() as u64;
         self.store().save(&operation).await?;
-        if matches!(
-            operation.state,
-            State::Completed | State::Cancelled | State::Failed
-        ) {
+        if operation.state.resolved() {
             self.store().release(operation.id).await?;
         }
         for hook in &self.inner.hooks {
@@ -1436,10 +1428,7 @@ impl Controller {
     pub async fn cancel(&self, id: Id) -> Result<Operation> {
         let decision = self.inner.decisions.lock().await;
         let operation = self.store().get::<Operation>(&id.to_string()).await?;
-        if matches!(
-            operation.state,
-            State::Completed | State::Failed | State::Cancelled
-        ) {
+        if operation.state.resolved() {
             return Ok(operation);
         }
         if operation.state == State::PendingApproval {
@@ -1845,18 +1834,13 @@ impl Controller {
             } => {
                 Self::operator(principal)?;
                 let _decision = self.inner.decisions.lock().await;
-                if evidence.is_empty()
-                    || !matches!(state, State::Completed | State::Failed | State::Cancelled)
-                {
+                if evidence.is_empty() || !state.resolved() {
                     return Err(Error::Invalid(
                         "reconciliation needs evidence and a terminal outcome".into(),
                     ));
                 }
                 let mut operation = self.store().get::<Operation>(&id.to_string()).await?;
-                if !matches!(
-                    operation.state,
-                    State::Unknown | State::Acknowledged | State::Paused
-                ) {
+                if !operation.state.needs_reconciliation() {
                     return Err(Error::Conflict(
                         "only an unresolved operation can be reconciled".into(),
                     ));
@@ -2214,10 +2198,6 @@ impl Controller {
 
 fn compile(schema: &Value) -> Result<jsonschema::Validator> {
     jsonschema::validator_for(schema).map_err(|e| Error::Invalid(format!("JSON schema: {e}")))
-}
-
-fn unresolved(state: &State) -> bool {
-    !matches!(state, State::Completed | State::Failed | State::Cancelled)
 }
 
 fn validate(schema: &jsonschema::Validator, input: &Value) -> Result<()> {

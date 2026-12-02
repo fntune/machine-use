@@ -29,5 +29,5 @@ COPY --chown=mu:mu python ./python
 COPY --chown=mu:mu tests ./tests
 COPY --chown=mu:mu examples ./examples
 RUN uv sync --locked --all-extras --python 3.13
-COPY --chown=mu:mu verification/linux/verify.sh ./verify.sh
-CMD ["bash", "verify.sh"]
+COPY --chown=mu:mu verification/verify.sh ./verify.sh
+CMD ["bash", "verify.sh", "/reports/linux-software-tests.xml"]

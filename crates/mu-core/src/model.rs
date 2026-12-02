@@ -237,9 +237,34 @@ pub enum State {
     Paused,
 }
 
+#[derive(PartialEq, Eq)]
+enum Disposition {
+    Unsettled,
+    NeedsReconciliation,
+    Resolved,
+}
+
 impl State {
+    fn disposition(&self) -> Disposition {
+        match self {
+            Self::PendingApproval | Self::Queued | Self::Running => Disposition::Unsettled,
+            Self::Acknowledged | Self::Unknown | Self::Paused => Disposition::NeedsReconciliation,
+            Self::Completed | Self::Failed | Self::Cancelled => Disposition::Resolved,
+        }
+    }
+
+    /// Whether the state is neither pending approval, queued, nor running.
+    /// A settled outcome may still need reconciliation.
     pub fn settled(&self) -> bool {
-        !matches!(self, Self::PendingApproval | Self::Queued | Self::Running)
+        self.disposition() != Disposition::Unsettled
+    }
+
+    pub(crate) fn resolved(&self) -> bool {
+        self.disposition() == Disposition::Resolved
+    }
+
+    pub(crate) fn needs_reconciliation(&self) -> bool {
+        self.disposition() == Disposition::NeedsReconciliation
     }
 }
 
@@ -494,4 +519,32 @@ pub struct Event {
     pub operation: Option<Id>,
     pub kind: String,
     pub data: Value,
+}
+
+#[cfg(test)]
+mod tests {
+    use super::State;
+
+    #[test]
+    fn operation_states_distinguish_settlement_and_resolution() {
+        for (state, settled, resolved, needs_reconciliation) in [
+            (State::PendingApproval, false, false, false),
+            (State::Queued, false, false, false),
+            (State::Running, false, false, false),
+            (State::Acknowledged, true, false, true),
+            (State::Unknown, true, false, true),
+            (State::Paused, true, false, true),
+            (State::Completed, true, true, false),
+            (State::Failed, true, true, false),
+            (State::Cancelled, true, true, false),
+        ] {
+            assert_eq!(state.settled(), settled, "settlement: {state:?}");
+            assert_eq!(state.resolved(), resolved, "resolution: {state:?}");
+            assert_eq!(
+                state.needs_reconciliation(),
+                needs_reconciliation,
+                "reconciliation: {state:?}"
+            );
+        }
+    }
 }
