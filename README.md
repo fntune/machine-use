@@ -2,13 +2,13 @@
 
 **Let your agent operate real machines, with every write waiting for your approval.**
 
-Give an agent an SSH shell or a raw device MCP server and it gets every command, with no limits and no record. Machine-use puts a controller in between: your agent sees what a PC, board or Bluetooth device can do. Observations run at once, writes wait for you, and every action lands in a durable record with its evidence.
+Give an agent an SSH shell or a raw device MCP server and it gets every command, with no limits and no record. Machine-use puts a controller, written in Rust, in between: your agent sees what a PC, board or Bluetooth device can do. Observations run at once, writes wait for you, and every action lands in a durable record with its evidence.
 
 [Quick start](#quick-start) · [How it works](#how-it-works) · [Docs](docs/usage.md) · [Verification report](reports/verification.md)
 
 [![CI](https://github.com/fntune/machine-use/actions/workflows/verify.yml/badge.svg)](https://github.com/fntune/machine-use/actions/workflows/verify.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Rust 1.92](https://img.shields.io/badge/rust-1.92-orange.svg)](rust-toolchain.toml)
+[![Written in Rust](https://img.shields.io/badge/written%20in-Rust-orange.svg?logo=rust)](rust-toolchain.toml)
 
 ![The live view of a running operation: a camera frame from the simulated laboratory, the latest observation record, and the operation's progress events](reports/live-view.png)
 
