@@ -20,7 +20,7 @@ Only the latest release and `main` get security fixes.
 
 ## In scope
 
-- **Approval bypass.** Any way for an operation with an `actuate`, `destructive` or `unknown` effect to run without a matching grant or operator approval, including a declarative definition or routine that reaches an underlying operation with a weaker classification.
+- **Approval bypass.** Any way for an operation with a `configure`, `actuate`, `destructive` or `unknown` effect to run without a matching grant or operator approval, including a declarative definition or routine that reaches an underlying operation with a weaker classification.
 - **Limit bypass.** An operation exceeding the absolute JSON Schema limits of a capability, with or without an approval.
 - **Token handling.** The agent token being enough for an operator action, either token leaking into logs, operation records, artifacts, generated views or error messages, or a view bundle that can reach the controller beyond the managed controls its manifest names.
 - **HTTP and MCP surface.** Routes answering without the bearer token, a browser page on another origin calling the controller, or a view ticket that can be reused or widened.
