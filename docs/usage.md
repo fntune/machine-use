@@ -66,6 +66,52 @@ An invocation uses the exact definition returned by discovery:
 
 Replace placeholders before submission. Invoke returns an operation identifier. Use `wait` or `operation` with that identifier. A timeout while retrieving an operation is not a reason to submit the physical action again.
 
+## Connect an agent
+
+Point any MCP client at the stdio bridge. Use absolute paths, so the bridge does not depend on the directory the client starts it from:
+
+```json
+{
+  "command": "/absolute/path/to/machine-use/target/debug/machine-use",
+  "args": ["--config", "/absolute/path/to/machine-use/machine-use.toml", "mcp"]
+}
+```
+
+For Claude Code, the same thing as one command, run from the repository root:
+
+```sh
+claude mcp add machine-use -- "$PWD/target/debug/machine-use" --config "$PWD/machine-use.toml" mcp
+```
+
+Start the controller first. The bridge reads the agent token and connects to it, and closing the bridge leaves the controller running. Clients that speak MCP over HTTP can use the authenticated `/mcp` endpoint instead, with the bearer token kept in their own credential settings.
+
+The agent sees four tools: `machine_use_search`, `machine_use_describe`, `machine_use_call` and `machine_use_image`. Set `expose_capabilities = true` to also list one tool per capability. Each tool carries MCP hints for its behavior, but hints are advice to the client. The controller is what enforces authorization.
+
+When a write is held for approval, an operator resumes the same operation by its identifier:
+
+```sh
+machine-use approve OPERATION_ID --reason "The declared motion is authorized"
+```
+
+## Python execution setup
+
+Routines and sessions run in a private Jupyter kernel, which needs Python 3.12 or later. Install the extras with [uv](https://docs.astral.sh/uv/):
+
+```sh
+uv sync --all-extras
+```
+
+Then add this table to `machine-use.toml` and restart the controller:
+
+```toml
+[jupyter]
+python = "/absolute/path/to/machine-use/.venv/bin/python"
+sdk_path = "/absolute/path/to/machine-use/python"
+kernel = "python3"
+```
+
+On Windows, point `python` at `.venv/Scripts/python.exe`. `python3` here is the Jupyter kernel name. Use absolute paths so the controller does not depend on the shell it was started from.
+
 ## Python sessions and routines
 
 `session_create` returns a persistent session. `execute` accepts its identifier, code, a timeout, and declared machine writes. The backend supplies `mu`, the Python client, to the kernel. Assign `_mu_result` to return a JSON result. Use `mu.save(name, value)` for data that must survive kernel loss. Closing a client does not close the session; `session_close` does. `jupyter.max_kernels` defaults to eight. Close unused or lost sessions before creating more when the limit is reached.
@@ -73,6 +119,23 @@ Replace placeholders before submission. Invoke returns an operation identifier. 
 `routine_save` accepts source with a `run(mu, inputs)` function, input and output schemas, exact required definitions, machine write bindings, preconditions, completion conditions, calibration versions, and evidence. Save a draft, run `routine_test`, and inspect its operation and evidence. `routine_publish` requires a completed test operation for that version. `routine_invoke` runs a published version. Pass the session from a prior routine operation to reuse its kernel. `routine_current` retrieves the selected published version by routine identifier. `routine_rollback` selects a previously published version; it does not modify any existing operation.
 
 Use `operation_family` to retrieve parent and child operations. Within a routine, `mu.record(kind, data)` records an experimental iteration on the current operation. Record the inputs, measured values, chosen action, and derivation artifacts together.
+
+## Python SDK
+
+The `machine-use-client` package in `python/` calls the same service:
+
+```python
+from pathlib import Path
+
+from machine_use.client import Client
+
+token = Path(".machine-use/agent.token").read_text(encoding="utf-8")
+with Client("http://127.0.0.1:7331", token) as mu:
+    machines = mu.request("machines")
+    machine = machines[0]["id"]
+    state = mu.find(machine, "state")
+    result = mu.call(state, {})
+```
 
 ## Rust SDK
 
@@ -97,3 +160,13 @@ Use `artifact_put` for small encoded artifacts and `artifact_get` for metadata. 
 When the agent needs to inspect an image, call the MCP tool `machine_use_image` with `{"id":"ARTIFACT_UUID"}`. It returns an existing image artifact as an MCP image content block with metadata and accepts images up to 16 MiB. Capture the image through a machine capability first. Routine image processing can keep binary data outside model context until visual inspection is useful.
 
 A view manifest maps relative file names to existing artifact identifiers, then declares its operation, machines, and controls. The sample bundle requests `../api` with the scoped cookie. It cannot create kernels or issue arbitrary unrelated controls. Closing the page does not cancel its operation.
+
+## Examples
+
+The simulator examples cover image processing, target tracking, coordinated motion and gripping, and measured parameter adjustment.
+
+- [Laboratory routine](../examples/routines/laboratory.py)
+- [Visual tracking routine](../examples/routines/track.py)
+- [Live tracking run with its generated view](../examples/run_lab.py)
+- [Generated view bundle](../examples/view/index.html)
+- [Simulator benchmark](../examples/benchmark.py)
